@@ -1,0 +1,571 @@
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+const tachCanvas = document.getElementById("tach");
+const tach = tachCanvas.getContext("2d");
+
+const ui = {
+  speed: document.getElementById("speed"),
+  gear: document.getElementById("gear"),
+  rpm: document.getElementById("rpm"),
+  timer: document.getElementById("timer"),
+  lap: document.getElementById("lapLabel"),
+  nitro: document.getElementById("nitroFill"),
+  startPanel: document.getElementById("startPanel"),
+  gameOver: document.getElementById("gameOver"),
+  finalDistance: document.getElementById("finalDistance"),
+  topSpeed: document.getElementById("topSpeed")
+};
+
+let width = 0;
+let height = 0;
+let dpr = 1;
+let lastTime = performance.now();
+let running = false;
+let elapsed = 0;
+let roadOffset = 0;
+let distance = 0;
+let topSpeed = 0;
+let nitro = 100;
+let spawnTimer = 0;
+let roadsideTimer = 0;
+let shake = 0;
+let flash = 0;
+let roadPulse = 0;
+
+const keys = new Set();
+const traffic = [];
+const roadside = [];
+
+const car = {
+  x: 0,
+  y: 0,
+  width: 58,
+  height: 112,
+  speed: 0,
+  steerVisual: 0
+};
+
+const colors = ["#e6e2d3", "#bb332c", "#2d4f63", "#d9b53f", "#343434"];
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  canvas.style.width = width + "px";
+  canvas.style.height = height + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  car.y = height * 0.74;
+  if (!car.x) car.x = width / 2;
+}
+
+function roadBoundsAt(y) {
+  const horizon = height * 0.22;
+  const t = Math.max(0, Math.min(1, (y - horizon) / (height - horizon)));
+  const topHalf = width * 0.09;
+  const bottomHalf = Math.min(width * 0.34, width * 0.36);
+  const half = topHalf + (bottomHalf - topHalf) * t * t;
+  return { left: width / 2 - half, right: width / 2 + half, half };
+}
+
+function resetGame() {
+  traffic.length = 0;
+  roadside.length = 0;
+  car.x = width / 2;
+  car.speed = 0;
+  elapsed = 0;
+  distance = 0;
+  topSpeed = 0;
+  nitro = 100;
+  spawnTimer = 0.8;
+  roadsideTimer = 0;
+  shake = 0;
+  running = true;
+  ui.gameOver.hidden = true;
+  ui.startPanel.style.display = "none";
+  lastTime = performance.now();
+}
+
+function endGame() {
+  running = false;
+  shake = 12;
+  flash = 1;
+  ui.finalDistance.textContent = (distance / 1000).toFixed(1) + " km";
+  ui.topSpeed.textContent = Math.round(topSpeed) + " km/h";
+  setTimeout(() => { ui.gameOver.hidden = false; }, 500);
+}
+
+function laneX(lane, y) {
+  const bounds = roadBoundsAt(y);
+  return bounds.left + ((lane + 0.5) / 4) * (bounds.right - bounds.left);
+}
+
+function spawnTraffic() {
+  const lane = Math.floor(Math.random() * 4);
+  const y = height * 0.19;
+  const types = ["sedan", "sedan", "truck"];
+  traffic.push({
+    lane,
+    y,
+    x: laneX(lane, y),
+    type: types[Math.floor(Math.random() * types.length)],
+    color: colors[Math.floor(Math.random() * colors.length)],
+    passed: false
+  });
+}
+
+function spawnRoadside() {
+  const side = Math.random() > 0.5 ? 1 : -1;
+  roadside.push({
+    side,
+    y: height * 0.2,
+    type: Math.random() > 0.55 ? "post" : "tree",
+    offset: 0
+  });
+}
+
+function update(dt) {
+  if (!running) {
+    shake *= 0.88;
+    flash *= 0.9;
+    return;
+  }
+
+  elapsed += dt;
+  const accelerating = keys.has("ArrowUp") || keys.has("KeyW");
+  const braking = keys.has("ArrowDown") || keys.has("KeyS");
+  const nitroActive = (keys.has("ShiftLeft") || keys.has("ShiftRight")) && nitro > 2 && accelerating;
+
+  if (accelerating) car.speed += (nitroActive ? 48 : 34) * dt;
+  else car.speed -= 16 * dt;
+  if (braking) car.speed -= 46 * dt;
+  car.speed = Math.max(0, Math.min(nitroActive ? 260 : 220, car.speed));
+
+  if (nitroActive) nitro = Math.max(0, nitro - 24 * dt);
+  else nitro = Math.min(100, nitro + 8 * dt);
+
+  const steer = (keys.has("ArrowLeft") || keys.has("KeyA") ? -1 : 0) +
+                (keys.has("ArrowRight") || keys.has("KeyD") ? 1 : 0);
+  car.steerVisual += (steer - car.steerVisual) * Math.min(1, dt * 9);
+
+  const speedFactor = 0.35 + car.speed / 220;
+  car.x += steer * (260 * speedFactor) * dt;
+  const playerBounds = roadBoundsAt(car.y);
+  car.x = Math.max(playerBounds.left + car.width * 0.55, Math.min(playerBounds.right - car.width * 0.55, car.x));
+
+  roadOffset += car.speed * dt * 0.75;
+  distance += car.speed * dt * 0.27;
+  topSpeed = Math.max(topSpeed, car.speed);
+  roadPulse += dt * car.speed * 0.025;
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawnTraffic();
+    const difficulty = Math.max(0.48, 1.05 - elapsed * 0.012);
+    spawnTimer = difficulty + Math.random() * 0.55;
+  }
+
+  roadsideTimer -= dt;
+  if (roadsideTimer <= 0) {
+    spawnRoadside();
+    roadsideTimer = 0.09;
+  }
+
+  for (let i = traffic.length - 1; i >= 0; i--) {
+    const v = traffic[i];
+    const perspective = 0.025 + car.speed / 9000;
+    v.y += (120 + car.speed * 0.85) * perspective * dt * 55;
+    v.x = laneX(v.lane, v.y);
+
+    const dx = v.x - car.x;
+    const dy = v.y - car.y;
+    if (Math.abs(dx) < 48 && Math.abs(dy) < 88) {
+      endGame();
+    }
+
+    if (v.y > height + 150) traffic.splice(i, 1);
+  }
+
+  for (let i = roadside.length - 1; i >= 0; i--) {
+    roadside[i].y += car.speed * dt * 0.86;
+    if (roadside[i].y > height + 100) roadside.splice(i, 1);
+  }
+
+  if (nitroActive) shake = 2;
+  else shake *= 0.8;
+}
+
+function drawSky() {
+  const sky = ctx.createLinearGradient(0, 0, 0, height * 0.58);
+  sky.addColorStop(0, "#b9b8ac");
+  sky.addColorStop(0.55, "#c9c5b5");
+  sky.addColorStop(1, "#7c8178");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.fillStyle = "#a8aa9d";
+  ctx.fillRect(0, height * 0.16, width, height * 0.08);
+  ctx.fillStyle = "#74796f";
+  for (let i = 0; i < 12; i++) {
+    const x = (i * 181 - roadOffset * 0.08) % (width + 180) - 100;
+    const bh = 35 + (i % 4) * 18;
+    ctx.fillRect(x, height * 0.18 - bh, 85 + (i % 3) * 35, bh);
+  }
+  ctx.fillStyle = "#303331";
+  ctx.beginPath();
+  ctx.moveTo(0, height * 0.22);
+  ctx.lineTo(width, height * 0.22);
+  ctx.lineTo(width, height * 0.255);
+  ctx.lineTo(0, height * 0.255);
+  ctx.fill();
+}
+
+function drawRoad() {
+  const horizon = height * 0.22;
+  const topLeft = width / 2 - width * 0.09;
+  const topRight = width / 2 + width * 0.09;
+  const bottomLeft = width / 2 - Math.min(width * 0.34, width * 0.36);
+  const bottomRight = width / 2 + Math.min(width * 0.34, width * 0.36);
+
+  ctx.fillStyle = "#8c9385";
+  ctx.beginPath();
+  ctx.moveTo(topLeft - 30, horizon);
+  ctx.lineTo(topRight + 30, horizon);
+  ctx.lineTo(bottomRight + 160, height);
+  ctx.lineTo(bottomLeft - 160, height);
+  ctx.fill();
+
+  ctx.fillStyle = "#343633";
+  ctx.beginPath();
+  ctx.moveTo(topLeft, horizon);
+  ctx.lineTo(topRight, horizon);
+  ctx.lineTo(bottomRight, height);
+  ctx.lineTo(bottomLeft, height);
+  ctx.fill();
+
+  ctx.fillStyle = "#ede8d8";
+  ctx.beginPath();
+  ctx.moveTo(topLeft - 9, horizon);
+  ctx.lineTo(topLeft - 2, horizon);
+  ctx.lineTo(bottomLeft - 22, height);
+  ctx.lineTo(bottomLeft - 40, height);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(topRight + 2, horizon);
+  ctx.lineTo(topRight + 9, horizon);
+  ctx.lineTo(bottomRight + 40, height);
+  ctx.lineTo(bottomRight + 22, height);
+  ctx.fill();
+
+  const segmentHeight = 65;
+  const scroll = (roadOffset * 0.7) % segmentHeight;
+  for (let y = horizon - segmentHeight + scroll; y < height + segmentHeight; y += segmentHeight) {
+    const t1 = (y - horizon) / (height - horizon);
+    const t2 = (y + segmentHeight * 0.42 - horizon) / (height - horizon);
+    if (y < horizon) continue;
+    const b1 = roadBoundsAt(Math.max(horizon, y));
+    const b2 = roadBoundsAt(Math.max(horizon, y + segmentHeight * 0.42));
+    ctx.fillStyle = "rgba(238,234,216,.68)";
+    for (let lane = 1; lane < 4; lane++) {
+      const x11 = b1.left + (b1.right - b1.left) * lane / 4;
+      const x12 = b2.left + (b2.right - b2.left) * lane / 4;
+      ctx.beginPath();
+      ctx.moveTo(x11 - 1 - t1 * 4, y);
+      ctx.lineTo(x11 + 1 + t1 * 4, y);
+      ctx.lineTo(x12 + 1 + t2 * 5, y + segmentHeight * 0.42);
+      ctx.lineTo(x12 - 1 - t2 * 5, y + segmentHeight * 0.42);
+      ctx.fill();
+    }
+  }
+}
+
+function drawRoadside() {
+  for (const item of roadside) {
+    const t = (item.y - height * 0.22) / (height * 0.78);
+    const scale = 0.15 + Math.max(0, t) * 1.15;
+    const bounds = roadBoundsAt(item.y);
+    const x = item.side > 0 ? bounds.right + 30 + t * 40 : bounds.left - 30 - t * 40;
+    if (item.type === "post") {
+      ctx.fillStyle = "#eee6d4";
+      ctx.fillRect(x - 3 * scale, item.y - 22 * scale, 6 * scale, 30 * scale);
+      ctx.fillStyle = "#df3328";
+      ctx.fillRect(x - 5 * scale, item.y - 22 * scale, 10 * scale, 7 * scale);
+    } else {
+      ctx.fillStyle = "#59604f";
+      ctx.beginPath();
+      ctx.arc(x, item.y - 20 * scale, 20 * scale, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#41483b";
+      ctx.fillRect(x - 3 * scale, item.y - 5 * scale, 6 * scale, 18 * scale);
+    }
+  }
+}
+
+function drawTraffic(v) {
+  const t = (v.y - height * 0.22) / (height * 0.78);
+  const scale = 0.18 + Math.max(0, t) * 0.82;
+  const w = (v.type === "truck" ? 70 : 58) * scale;
+  const h = (v.type === "truck" ? 145 : 112) * scale;
+
+  ctx.save();
+  ctx.translate(v.x, v.y);
+  ctx.shadowColor = "rgba(0,0,0,.35)";
+  ctx.shadowBlur = 12 * scale;
+  ctx.shadowOffsetY = 6 * scale;
+
+  ctx.fillStyle = "#161713";
+  ctx.fillRect(-w * 0.56, -h * 0.3, w * 0.18, h * 0.45);
+  ctx.fillRect(w * 0.38, -h * 0.3, w * 0.18, h * 0.45);
+  ctx.fillStyle = v.color;
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.42, h * 0.5);
+  ctx.lineTo(-w * 0.5, -h * 0.28);
+  ctx.lineTo(-w * 0.32, -h * 0.5);
+  ctx.lineTo(w * 0.32, -h * 0.5);
+  ctx.lineTo(w * 0.5, -h * 0.28);
+  ctx.lineTo(w * 0.42, h * 0.5);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#202621";
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.31, -h * 0.22);
+  ctx.lineTo(-w * 0.22, -h * 0.42);
+  ctx.lineTo(w * 0.22, -h * 0.42);
+  ctx.lineTo(w * 0.31, -h * 0.22);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#f0e8b3";
+  ctx.fillRect(-w * 0.34, h * 0.34, w * 0.18, h * 0.08);
+  ctx.fillRect(w * 0.16, h * 0.34, w * 0.18, h * 0.08);
+  ctx.restore();
+}
+
+function drawPlayer() {
+  ctx.save();
+  ctx.translate(car.x, car.y);
+  ctx.rotate(car.steerVisual * 0.055);
+
+  ctx.fillStyle = "rgba(0,0,0,.28)";
+  ctx.beginPath();
+  ctx.ellipse(0, 45, 42, 70, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#111";
+  ctx.fillRect(-35, -28, 12, 42);
+  ctx.fillRect(23, -28, 12, 42);
+  ctx.fillRect(-35, 38, 12, 36);
+  ctx.fillRect(23, 38, 12, 36);
+
+  const body = ctx.createLinearGradient(-30, 0, 30, 0);
+  body.addColorStop(0, "#bde1d3");
+  body.addColorStop(0.42, "#d9f0e5");
+  body.addColorStop(0.58, "#9bbdb0");
+  body.addColorStop(1, "#6f9386");
+  ctx.fillStyle = body;
+  ctx.beginPath();
+  ctx.moveTo(-28, 55);
+  ctx.lineTo(-38, 20);
+  ctx.lineTo(-30, -35);
+  ctx.lineTo(-20, -52);
+  ctx.lineTo(20, -52);
+  ctx.lineTo(30, -35);
+  ctx.lineTo(38, 20);
+  ctx.lineTo(28, 55);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#202725";
+  ctx.beginPath();
+  ctx.moveTo(-21, -34);
+  ctx.lineTo(-15, -44);
+  ctx.lineTo(15, -44);
+  ctx.lineTo(21, -34);
+  ctx.lineTo(25, -8);
+  ctx.lineTo(-25, -8);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = "#dfe9df";
+  ctx.fillRect(-22, 37, 44, 7);
+  ctx.fillStyle = "#f13a2d";
+  ctx.fillRect(-27, 49, 15, 6);
+  ctx.fillRect(12, 49, 15, 6);
+
+  if ((keys.has("ShiftLeft") || keys.has("ShiftRight")) && nitro > 2) {
+    ctx.fillStyle = "#dbe54c";
+    ctx.beginPath();
+    ctx.moveTo(-8, 55);
+    ctx.lineTo(-4, 86 + Math.random() * 16);
+    ctx.lineTo(0, 55);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(8, 55);
+    ctx.lineTo(4, 86 + Math.random() * 16);
+    ctx.lineTo(0, 55);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawSpeedLines() {
+  if (car.speed < 170) return;
+  ctx.save();
+  ctx.strokeStyle = `rgba(237,234,223,${Math.min(.35, (car.speed - 170) / 300)})`;
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 16; i++) {
+    const seed = (i * 83 + roadPulse * 400) % (height + 200);
+    const y = seed - 100;
+    const side = i % 2 ? 1 : -1;
+    const x = width / 2 + side * (width * .25 + (i % 5) * 35);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + side * 18, y + 80);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawTachometer() {
+  const cx = tachCanvas.width / 2;
+  const cy = tachCanvas.height / 2;
+  tach.clearRect(0, 0, tachCanvas.width, tachCanvas.height);
+
+  tach.fillStyle = "rgba(17,17,15,.74)";
+  tach.beginPath();
+  tach.arc(cx, cy, 132, 0, Math.PI * 2);
+  tach.fill();
+
+  tach.strokeStyle = "rgba(237,234,223,.42)";
+  tach.lineWidth = 1;
+  tach.beginPath();
+  tach.arc(cx, cy, 112, 2.42, 7.05);
+  tach.stroke();
+
+  const rpm = Math.min(1, car.speed / 220);
+  const start = 2.42;
+  const end = start + rpm * 4.63;
+
+  tach.lineCap = "round";
+  tach.strokeStyle = "#dbe54c";
+  tach.lineWidth = 7;
+  tach.beginPath();
+  tach.arc(cx, cy, 112, start, end);
+  tach.stroke();
+
+  if (rpm > 0.82) {
+    tach.strokeStyle = "#f13a2d";
+    tach.beginPath();
+    tach.arc(cx, cy, 112, start + 3.8, 7.05);
+    tach.stroke();
+  }
+
+  tach.save();
+  tach.translate(cx, cy);
+  tach.fillStyle = "rgba(237,234,223,.82)";
+  tach.font = "500 10px DM Mono";
+  tach.textAlign = "center";
+  tach.textBaseline = "middle";
+  for (let i = 0; i <= 8; i++) {
+    const a = start + (i / 8) * 4.63;
+    const r1 = i % 2 ? 99 : 94;
+    tach.beginPath();
+    tach.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+    tach.lineTo(Math.cos(a) * 112, Math.sin(a) * 112);
+    tach.strokeStyle = "rgba(237,234,223,.75)";
+    tach.lineWidth = i % 2 ? 1 : 2;
+    tach.stroke();
+    tach.fillText(String(i), Math.cos(a) * 82, Math.sin(a) * 82);
+  }
+  tach.restore();
+
+  tach.strokeStyle = "#edeadf";
+  tach.lineWidth = 3;
+  tach.beginPath();
+  tach.moveTo(cx, cy);
+  tach.lineTo(cx + Math.cos(end) * 70, cy + Math.sin(end) * 70);
+  tach.stroke();
+  tach.fillStyle = "#edeadf";
+  tach.beginPath();
+  tach.arc(cx, cy, 6, 0, Math.PI * 2);
+  tach.fill();
+}
+
+function updateUI() {
+  const kmh = Math.round(car.speed);
+  ui.speed.textContent = String(kmh).padStart(3, "0");
+  ui.rpm.textContent = Math.round(rpmValue() * 100) / 100;
+
+  let gear = 1;
+  if (kmh > 42) gear = 2;
+  if (kmh > 78) gear = 3;
+  if (kmh > 118) gear = 4;
+  if (kmh > 158) gear = 5;
+  if (kmh > 198) gear = 6;
+  ui.gear.textContent = gear;
+  ui.nitro.style.width = nitro + "%";
+
+  const minutes = Math.floor(elapsed / 60);
+  const seconds = Math.floor(elapsed % 60);
+  const milliseconds = Math.floor((elapsed % 1) * 1000);
+  ui.timer.textContent =
+    String(minutes).padStart(2, "0") + ":" +
+    String(seconds).padStart(2, "0") + "." +
+    String(milliseconds).padStart(3, "0");
+  ui.lap.textContent = "LAP " + String(Math.floor(elapsed / 45) + 1).padStart(2, "0");
+  drawTachometer();
+}
+
+function rpmValue() {
+  const gearSpeedRanges = [42, 78, 118, 158, 198, 260];
+  let gearIndex = 0;
+  while (gearIndex < gearSpeedRanges.length - 1 && car.speed > gearSpeedRanges[gearIndex]) gearIndex++;
+  const low = gearIndex === 0 ? 0 : gearSpeedRanges[gearIndex - 1];
+  const high = gearSpeedRanges[gearIndex];
+  const ratio = high === low ? 0 : (car.speed - low) / (high - low);
+  return 1.2 + ratio * 5.8;
+}
+
+function draw() {
+  ctx.save();
+  if (shake > 0.1) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+  drawSky();
+  drawRoad();
+  drawRoadside();
+  const sortedTraffic = [...traffic].sort((a, b) => a.y - b.y);
+  for (const v of sortedTraffic) drawTraffic(v);
+  drawPlayer();
+  drawSpeedLines();
+  ctx.restore();
+
+  if (flash > 0.02) {
+    ctx.fillStyle = `rgba(241,58,45,${flash * 0.35})`;
+    ctx.fillRect(0, 0, width, height);
+  }
+  updateUI();
+}
+
+function loop(now) {
+  const dt = Math.min(0.033, (now - lastTime) / 1000);
+  lastTime = now;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+window.addEventListener("resize", resize);
+window.addEventListener("keydown", (event) => {
+  if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ShiftLeft", "ShiftRight"].includes(event.code)) event.preventDefault();
+  keys.add(event.code);
+});
+window.addEventListener("keyup", (event) => keys.delete(event.code));
+
+document.getElementById("startButton").addEventListener("click", resetGame);
+document.getElementById("restartButton").addEventListener("click", resetGame);
+
+resize();
+draw();
+requestAnimationFrame(loop);

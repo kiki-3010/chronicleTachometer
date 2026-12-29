@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chronicle Tachometer</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="game" aria-label="Chronicle Tachometer racing game"></canvas>
+
+      <section class="hud" aria-label="Race dashboard">
+        <div class="hud-left">
+          <div class="brand">
+            <span class="brand-mark">C</span>
+            <span>CHRONICLE<br /><strong>MOTORWORKS</strong></span>
+          </div>
+          <div class="race-clock">
+            <span id="lapLabel">LAP 01</span>
+            <strong id="timer">00:00.000</strong>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="speed-box">
+            <span id="speed">000</span>
+            <small>KM/H</small>
+          </div>
+          <div class="gear-box">
+            <small>GEAR</small>
+            <strong id="gear">1</strong>
+          </div>
+        </div>
+      </section>
+
+      <section class="tachometer" aria-label="Engine tachometer">
+        <canvas id="tach" width="280" height="280"></canvas>
+        <div class="rpm-readout">
+          <strong id="rpm">0</strong>
+          <span>RPM ×1000</span>
+        </div>
+      </section>
+
+      <div class="nitro-bar" aria-label="Nitro charge">
+        <span>N₂O</span>
+        <div class="nitro-track"><div id="nitroFill"></div></div>
+      </div>
+
+      <div class="start-panel" id="startPanel">
+        <p class="eyebrow">CHRONICLE CLUB · NIGHT EVENT</p>
+        <h1>REDLINE<br />RUN</h1>
+        <p class="instructions">Dodge traffic. Keep the revs alive.</p>
+        <button id="startButton" type="button">START ENGINE <span>↗</span></button>
+      </div>
+
+      <div class="game-over" id="gameOver" hidden>
+        <p class="eyebrow">RUN ENDED</p>
+        <h2>OFF THE LIMIT</h2>
+        <div class="final-stats">
+          <span>DISTANCE <strong id="finalDistance">0.0 km</strong></span>
+          <span>TOP SPEED <strong id="topSpeed">0 km/h</strong></span>
+        </div>
+        <button id="restartButton" type="button">RACE AGAIN <span>↗</span></button>
+      </div>
+
+      <div class="controls">
+        <span><kbd>A</kbd><kbd>D</kbd> STEER</span>
+        <span><kbd>W</kbd> ACCELERATE</span>
+        <span><kbd>S</kbd> BRAKE</span>
+        <span><kbd>SHIFT</kbd> NITRO</span>
+      </div>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>

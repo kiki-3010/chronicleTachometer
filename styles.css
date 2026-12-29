@@ -1,0 +1,236 @@
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --ink: #11110f;
+  --paper: #edeadf;
+  --red: #f13a2d;
+  --acid: #dbe54c;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #090909;
+  color: var(--ink);
+  font-family: "Barlow Condensed", Impact, sans-serif;
+}
+
+.game-shell {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  min-height: 600px;
+  overflow: hidden;
+  background: #aaa;
+}
+
+#game {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hud {
+  position: absolute;
+  z-index: 4;
+  top: 28px;
+  left: 32px;
+  right: 32px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  text-transform: uppercase;
+  color: var(--paper);
+  mix-blend-mode: normal;
+}
+
+.hud-left { display: flex; gap: 38px; align-items: flex-start; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  line-height: .82;
+  letter-spacing: 1.2px;
+}
+
+.brand strong { font-size: 9px; letter-spacing: 2.5px; }
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.race-clock {
+  display: flex;
+  flex-direction: column;
+  padding-left: 16px;
+  border-left: 1px solid rgba(237,234,223,.55);
+  gap: 3px;
+}
+.race-clock span { font: 500 10px "DM Mono", monospace; letter-spacing: 2px; }
+.race-clock strong { font: 500 20px "DM Mono", monospace; letter-spacing: -1px; }
+
+.hud-right { display: flex; align-items: flex-start; }
+.speed-box {
+  display: flex;
+  align-items: baseline;
+  min-width: 145px;
+  padding-right: 14px;
+  border-right: 1px solid rgba(237,234,223,.55);
+}
+.speed-box span { font: 800 58px/.8 "Barlow Condensed", sans-serif; letter-spacing: -3px; }
+.speed-box small { margin-left: 7px; font: 500 9px "DM Mono", monospace; }
+.gear-box { display: flex; flex-direction: column; align-items: flex-end; padding-left: 14px; }
+.gear-box small { font: 500 8px "DM Mono", monospace; letter-spacing: 1px; }
+.gear-box strong { font: 800 58px/.86 "Barlow Condensed", sans-serif; color: var(--acid); }
+
+.tachometer {
+  position: absolute;
+  z-index: 5;
+  left: 22px;
+  bottom: 18px;
+  width: 280px;
+  height: 280px;
+  pointer-events: none;
+  filter: drop-shadow(0 5px 16px rgba(0,0,0,.22));
+}
+.tachometer canvas { width: 280px; height: 280px; }
+.rpm-readout {
+  position: absolute;
+  left: 50%;
+  bottom: 47px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--paper);
+}
+.rpm-readout strong { font: 500 22px "DM Mono", monospace; line-height: 1; }
+.rpm-readout span { margin-top: 5px; font: 500 7px "DM Mono", monospace; letter-spacing: 1.5px; }
+
+.nitro-bar {
+  position: absolute;
+  z-index: 5;
+  right: 32px;
+  bottom: 34px;
+  width: 180px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--paper);
+  font: 700 11px "DM Mono", monospace;
+  letter-spacing: 1px;
+}
+.nitro-track {
+  flex: 1;
+  height: 8px;
+  border: 1px solid rgba(237,234,223,.7);
+  transform: skewX(-18deg);
+  overflow: hidden;
+}
+#nitroFill { width: 100%; height: 100%; background: var(--acid); transform-origin: left; }
+
+.start-panel, .game-over {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  top: 50%;
+  width: min(480px, calc(100vw - 40px));
+  transform: translate(-50%, -50%);
+  padding: 38px 44px 36px;
+  background: rgba(238,235,224,.94);
+  border: 1px solid rgba(17,17,15,.18);
+  box-shadow: 12px 12px 0 rgba(17,17,15,.18);
+  text-align: center;
+  backdrop-filter: blur(7px);
+}
+.start-panel::before, .game-over::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 5px;
+  height: 5px;
+  background: var(--red);
+  box-shadow: 0 10px 0 var(--red), 10px 0 0 var(--red);
+}
+.eyebrow { margin: 0 0 8px; font: 600 10px "DM Mono", monospace; letter-spacing: 3px; color: #66665e; }
+.start-panel h1, .game-over h2 { margin: 0; font-size: clamp(72px, 9vh, 118px); line-height: .72; letter-spacing: -5px; }
+.game-over h2 { font-size: clamp(58px, 7vh, 88px); line-height: .84; }
+.instructions { margin: 24px 0 18px; font-size: 17px; text-transform: uppercase; letter-spacing: 1.5px; }
+button {
+  min-width: 220px;
+  height: 52px;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 15px "Barlow Condensed", sans-serif;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: transform .15s, background .15s;
+}
+button span { display: inline-block; margin-left: 18px; color: var(--acid); font-size: 20px; }
+button:hover { transform: translateY(-3px); background: var(--red); }
+
+.final-stats {
+  display: flex;
+  justify-content: center;
+  gap: 38px;
+  margin: 28px 0 22px;
+  font: 600 9px "DM Mono", monospace;
+  letter-spacing: 1px;
+  color: #77776d;
+}
+.final-stats span { display: flex; flex-direction: column; }
+.final-stats strong { margin-top: 5px; color: var(--ink); font-size: 14px; }
+
+.controls {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 22px;
+  color: rgba(237,234,223,.8);
+  font: 600 8px "DM Mono", monospace;
+  letter-spacing: 1px;
+  pointer-events: none;
+}
+.controls span { display: flex; align-items: center; gap: 5px; }
+kbd {
+  min-width: 20px;
+  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid rgba(237,234,223,.65);
+  border-radius: 2px;
+  font: 600 8px "DM Mono", monospace;
+}
+
+@media (max-width: 760px) {
+  .hud { top: 16px; left: 16px; right: 16px; }
+  .brand { display: none; }
+  .hud-left { gap: 0; }
+  .speed-box { min-width: 105px; }
+  .speed-box span { font-size: 44px; }
+  .gear-box strong { font-size: 44px; }
+  .tachometer { width: 200px; height: 200px; left: -25px; bottom: -20px; transform: scale(.72); transform-origin: bottom left; }
+  .nitro-bar { width: 130px; right: 16px; bottom: 18px; }
+  .controls { display: none; }
+  .start-panel { padding: 30px 20px; }
+}
