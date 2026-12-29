@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chronicle Tachometer</title>
+    <title>Chronicle of the Red Road</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -14,10 +14,10 @@
         <div class="hud-left">
           <div class="brand">
             <span class="brand-mark">C</span>
-            <span>CHRONICLE<br /><strong>MOTORWORKS</strong></span>
+            <span>THE CHRONICLE<br /><strong>ROYAL HIGHWAY</strong></span>
           </div>
           <div class="race-clock">
-            <span id="lapLabel">LAP 01</span>
+            <span id="lapLabel">LEG 01</span>
             <strong id="timer">00:00.000</strong>
           </div>
         </div>
@@ -25,10 +25,10 @@
         <div class="hud-right">
           <div class="speed-box">
             <span id="speed">000</span>
-            <small>KM/H</small>
+            <small>PACE</small>
           </div>
           <div class="gear-box">
-            <small>GEAR</small>
+            <small>GRADE</small>
             <strong id="gear">1</strong>
           </div>
         </div>
@@ -43,25 +43,25 @@
       </section>
 
       <div class="nitro-bar" aria-label="Nitro charge">
-        <span>N₂O</span>
+        <span>OIL</span>
         <div class="nitro-track"><div id="nitroFill"></div></div>
       </div>
 
       <div class="start-panel" id="startPanel">
-        <p class="eyebrow">CHRONICLE CLUB · NIGHT EVENT</p>
-        <h1>REDLINE<br />RUN</h1>
-        <p class="instructions">Dodge traffic. Keep the revs alive.</p>
-        <button id="startButton" type="button">START ENGINE <span>↗</span></button>
+        <p class="eyebrow">CHAPTER IX · THE NORTH ROAD</p>
+        <h1>THE RED<br />RIDER</h1>
+        <p class="instructions">Outrun the royal host and hold to the road.</p>
+        <button id="startButton" type="button">BEGIN THE JOURNEY <span>✦</span></button>
       </div>
 
       <div class="game-over" id="gameOver" hidden>
-        <p class="eyebrow">RUN ENDED</p>
-        <h2>OFF THE LIMIT</h2>
+        <p class="eyebrow">THE CHRONICLE CLOSES</p>
+        <h2>THE ROAD<br />CLAIMS THEE</h2>
         <div class="final-stats">
           <span>DISTANCE <strong id="finalDistance">0.0 km</strong></span>
           <span>TOP SPEED <strong id="topSpeed">0 km/h</strong></span>
         </div>
-        <button id="restartButton" type="button">RACE AGAIN <span>↗</span></button>
+        <button id="restartButton" type="button">WRITE AGAIN <span>✦</span></button>
       </div>
 
       <div class="controls">

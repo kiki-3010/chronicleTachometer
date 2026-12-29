@@ -199,13 +199,13 @@ function update(dt) {
 
 function drawSky() {
   const sky = ctx.createLinearGradient(0, 0, 0, height * 0.58);
-  sky.addColorStop(0, "#b9b8ac");
-  sky.addColorStop(0.55, "#c9c5b5");
-  sky.addColorStop(1, "#7c8178");
+  sky.addColorStop(0, "#8f9a86");
+  sky.addColorStop(0.55, "#b9ad82");
+  sky.addColorStop(1, "#6f755c");
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, width, height);
 
-  ctx.fillStyle = "#a8aa9d";
+  ctx.fillStyle = "#9b9068";
   ctx.fillRect(0, height * 0.16, width, height * 0.08);
   ctx.fillStyle = "#74796f";
   for (let i = 0; i < 12; i++) {
@@ -229,7 +229,7 @@ function drawRoad() {
   const bottomLeft = width / 2 - Math.min(width * 0.34, width * 0.36);
   const bottomRight = width / 2 + Math.min(width * 0.34, width * 0.36);
 
-  ctx.fillStyle = "#8c9385";
+  ctx.fillStyle = "#9d9270";
   ctx.beginPath();
   ctx.moveTo(topLeft - 30, horizon);
   ctx.lineTo(topRight + 30, horizon);
@@ -237,7 +237,7 @@ function drawRoad() {
   ctx.lineTo(bottomLeft - 160, height);
   ctx.fill();
 
-  ctx.fillStyle = "#343633";
+  ctx.fillStyle = "#4a4634";
   ctx.beginPath();
   ctx.moveTo(topLeft, horizon);
   ctx.lineTo(topRight, horizon);
@@ -245,7 +245,7 @@ function drawRoad() {
   ctx.lineTo(bottomLeft, height);
   ctx.fill();
 
-  ctx.fillStyle = "#ede8d8";
+  ctx.fillStyle = "#d8c99a";
   ctx.beginPath();
   ctx.moveTo(topLeft - 9, horizon);
   ctx.lineTo(topLeft - 2, horizon);
@@ -434,12 +434,12 @@ function drawTachometer() {
   const cy = tachCanvas.height / 2;
   tach.clearRect(0, 0, tachCanvas.width, tachCanvas.height);
 
-  tach.fillStyle = "rgba(17,17,15,.74)";
+  tach.fillStyle = "rgba(55,34,21,.88)";
   tach.beginPath();
   tach.arc(cx, cy, 132, 0, Math.PI * 2);
   tach.fill();
 
-  tach.strokeStyle = "rgba(237,234,223,.42)";
+  tach.strokeStyle = "rgba(220,190,116,.55)";
   tach.lineWidth = 1;
   tach.beginPath();
   tach.arc(cx, cy, 112, 2.42, 7.05);
@@ -450,7 +450,7 @@ function drawTachometer() {
   const end = start + rpm * 4.63;
 
   tach.lineCap = "round";
-  tach.strokeStyle = "#dbe54c";
+  tach.strokeStyle = "#b8a85d";
   tach.lineWidth = 7;
   tach.beginPath();
   tach.arc(cx, cy, 112, start, end);
@@ -515,7 +515,7 @@ function updateUI() {
     String(minutes).padStart(2, "0") + ":" +
     String(seconds).padStart(2, "0") + "." +
     String(milliseconds).padStart(3, "0");
-  ui.lap.textContent = "LAP " + String(Math.floor(elapsed / 45) + 1).padStart(2, "0");
+  ui.lap.textContent = "LEG " + String(Math.floor(elapsed / 45) + 1).padStart(2, "0");
   drawTachometer();
 }
 

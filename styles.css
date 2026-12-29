@@ -1,10 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=IM+Fell+English:ital@0;1&family=DM+Mono:wght@400;500&display=swap');
 
 :root {
-  --ink: #11110f;
-  --paper: #edeadf;
-  --red: #f13a2d;
-  --acid: #dbe54c;
+  --ink: #26130e;
+  --paper: #dbc995;
+  --red: #8e2119;
+  --gold: #c09a45;
+  --green: #304734;
 }
 
 * { box-sizing: border-box; }
@@ -14,9 +15,9 @@ html, body {
   height: 100%;
   margin: 0;
   overflow: hidden;
-  background: #090909;
+  background: #24150f;
   color: var(--ink);
-  font-family: "Barlow Condensed", Impact, sans-serif;
+  font-family: "IM Fell English", Georgia, serif;
 }
 
 .game-shell {
@@ -25,64 +26,89 @@ html, body {
   height: 100vh;
   min-height: 600px;
   overflow: hidden;
-  background: #aaa;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(255,244,193,.24), transparent 36%),
+    #b29d70;
+  border: 12px solid #4b2d1c;
+  outline: 3px solid #b79a57;
+  outline-offset: -20px;
 }
+
+.game-shell::before,
+.game-shell::after {
+  content: "";
+  position: absolute;
+  z-index: 30;
+  left: 23px;
+  right: 23px;
+  height: 7px;
+  pointer-events: none;
+  border-top: 1px solid rgba(240,215,149,.75);
+  border-bottom: 1px solid rgba(54,31,18,.8);
+}
+.game-shell::before { top: 18px; }
+.game-shell::after { bottom: 18px; }
 
 #game {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
   display: block;
+  border: 1px solid rgba(75,45,28,.75);
+  filter: sepia(.12) saturate(.85);
 }
 
 .hud {
   position: absolute;
   z-index: 4;
-  top: 28px;
-  left: 32px;
-  right: 32px;
+  top: 38px;
+  left: 48px;
+  right: 48px;
   display: flex;
   justify-content: space-between;
   pointer-events: none;
   text-transform: uppercase;
-  color: var(--paper);
-  mix-blend-mode: normal;
+  color: #f1dfad;
+  text-shadow: 0 2px 3px rgba(43,24,12,.8);
 }
 
-.hud-left { display: flex; gap: 38px; align-items: flex-start; }
+.hud-left { display: flex; gap: 28px; align-items: flex-start; }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  line-height: .82;
+  gap: 9px;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: 12px;
+  line-height: .9;
   letter-spacing: 1.2px;
 }
-
-.brand strong { font-size: 9px; letter-spacing: 2.5px; }
+.brand strong { font-size: 8px; letter-spacing: 2.5px; color: #c9ae70; }
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 2px solid var(--paper);
+  width: 38px;
+  height: 38px;
+  border: 2px solid #d2b66f;
   border-radius: 50%;
-  font-size: 22px;
+  color: #d2b66f;
+  font-size: 23px;
   font-weight: 800;
   line-height: 1;
+  box-shadow: inset 0 0 0 3px rgba(43,25,16,.9), 0 0 0 1px #6f502f;
+  background: rgba(61,38,24,.86);
 }
 
 .race-clock {
   display: flex;
   flex-direction: column;
   padding-left: 16px;
-  border-left: 1px solid rgba(237,234,223,.55);
+  border-left: 1px solid rgba(210,182,111,.65);
   gap: 3px;
 }
-.race-clock span { font: 500 10px "DM Mono", monospace; letter-spacing: 2px; }
-.race-clock strong { font: 500 20px "DM Mono", monospace; letter-spacing: -1px; }
+.race-clock span { font: 600 9px "Cinzel", serif; letter-spacing: 2px; }
+.race-clock strong { font: 500 18px "DM Mono", monospace; letter-spacing: -1px; }
 
 .hud-right { display: flex; align-items: flex-start; }
 .speed-box {
@@ -90,23 +116,23 @@ html, body {
   align-items: baseline;
   min-width: 145px;
   padding-right: 14px;
-  border-right: 1px solid rgba(237,234,223,.55);
+  border-right: 1px solid rgba(210,182,111,.65);
 }
-.speed-box span { font: 800 58px/.8 "Barlow Condensed", sans-serif; letter-spacing: -3px; }
-.speed-box small { margin-left: 7px; font: 500 9px "DM Mono", monospace; }
+.speed-box span { font: 700 58px/.8 "Cinzel", serif; letter-spacing: -4px; }
+.speed-box small { margin-left: 7px; font: 600 8px "Cinzel", serif; }
 .gear-box { display: flex; flex-direction: column; align-items: flex-end; padding-left: 14px; }
-.gear-box small { font: 500 8px "DM Mono", monospace; letter-spacing: 1px; }
-.gear-box strong { font: 800 58px/.86 "Barlow Condensed", sans-serif; color: var(--acid); }
+.gear-box small { font: 600 8px "Cinzel", serif; letter-spacing: 1px; }
+.gear-box strong { font: 800 58px/.86 "Cinzel", serif; color: #dfc77f; }
 
 .tachometer {
   position: absolute;
   z-index: 5;
-  left: 22px;
-  bottom: 18px;
+  left: 38px;
+  bottom: 34px;
   width: 280px;
   height: 280px;
   pointer-events: none;
-  filter: drop-shadow(0 5px 16px rgba(0,0,0,.22));
+  filter: drop-shadow(0 5px 12px rgba(40,23,12,.55));
 }
 .tachometer canvas { width: 280px; height: 280px; }
 .rpm-readout {
@@ -117,120 +143,165 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  color: var(--paper);
+  color: #f1dfad;
+  text-shadow: 0 1px 2px #26130e;
 }
-.rpm-readout strong { font: 500 22px "DM Mono", monospace; line-height: 1; }
-.rpm-readout span { margin-top: 5px; font: 500 7px "DM Mono", monospace; letter-spacing: 1.5px; }
+.rpm-readout strong { font: 500 20px "DM Mono", monospace; line-height: 1; }
+.rpm-readout span { margin-top: 5px; font: 600 7px "Cinzel", serif; letter-spacing: 1px; }
 
 .nitro-bar {
   position: absolute;
   z-index: 5;
-  right: 32px;
-  bottom: 34px;
-  width: 180px;
+  right: 48px;
+  bottom: 48px;
+  width: 190px;
   display: flex;
   align-items: center;
   gap: 9px;
-  color: var(--paper);
-  font: 700 11px "DM Mono", monospace;
+  color: #f1dfad;
+  text-shadow: 0 1px 2px #26130e;
+  font: 700 10px "Cinzel", serif;
   letter-spacing: 1px;
 }
 .nitro-track {
   flex: 1;
-  height: 8px;
-  border: 1px solid rgba(237,234,223,.7);
-  transform: skewX(-18deg);
+  height: 10px;
+  border: 2px solid #e2c980;
+  outline: 1px solid #4b2d1c;
+  background: rgba(43,25,16,.7);
+  transform: rotate(-1deg);
   overflow: hidden;
 }
-#nitroFill { width: 100%; height: 100%; background: var(--acid); transform-origin: left; }
+#nitroFill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #6d793f, #c3b56b);
+  transform-origin: left;
+}
 
 .start-panel, .game-over {
   position: absolute;
   z-index: 10;
   left: 50%;
   top: 50%;
-  width: min(480px, calc(100vw - 40px));
+  width: min(520px, calc(100vw - 80px));
   transform: translate(-50%, -50%);
-  padding: 38px 44px 36px;
-  background: rgba(238,235,224,.94);
-  border: 1px solid rgba(17,17,15,.18);
-  box-shadow: 12px 12px 0 rgba(17,17,15,.18);
+  padding: 44px 48px 40px;
+  background:
+    linear-gradient(rgba(128,87,44,.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(128,87,44,.07) 1px, transparent 1px),
+    #dac99a;
+  background-size: 18px 18px, 18px 18px, auto;
+  border: 8px double #6d4a2d;
+  outline: 2px solid #c1a55f;
+  outline-offset: -14px;
+  box-shadow:
+    0 18px 50px rgba(35,20,10,.55),
+    inset 0 0 48px rgba(117,75,38,.18);
   text-align: center;
-  backdrop-filter: blur(7px);
 }
 .start-panel::before, .game-over::before {
-  content: "";
+  content: "✦";
   position: absolute;
-  left: 12px;
-  top: 12px;
-  width: 5px;
-  height: 5px;
-  background: var(--red);
-  box-shadow: 0 10px 0 var(--red), 10px 0 0 var(--red);
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  color: var(--red);
+  font-size: 15px;
 }
-.eyebrow { margin: 0 0 8px; font: 600 10px "DM Mono", monospace; letter-spacing: 3px; color: #66665e; }
-.start-panel h1, .game-over h2 { margin: 0; font-size: clamp(72px, 9vh, 118px); line-height: .72; letter-spacing: -5px; }
-.game-over h2 { font-size: clamp(58px, 7vh, 88px); line-height: .84; }
-.instructions { margin: 24px 0 18px; font-size: 17px; text-transform: uppercase; letter-spacing: 1.5px; }
+.eyebrow {
+  margin: 0 0 10px;
+  font: 700 9px "Cinzel", serif;
+  letter-spacing: 3px;
+  color: #705438;
+}
+.start-panel h1, .game-over h2 {
+  margin: 0;
+  font-family: "Cinzel", Georgia, serif;
+  font-size: clamp(60px, 8vh, 102px);
+  line-height: .82;
+  letter-spacing: -5px;
+  color: #4c2017;
+  text-shadow: 1px 2px 0 #c2a66a;
+}
+.game-over h2 { font-size: clamp(48px, 6.5vh, 82px); }
+.instructions {
+  margin: 24px 0 20px;
+  font-size: 20px;
+  font-style: italic;
+  color: #5d4632;
+}
 button {
-  min-width: 220px;
-  height: 52px;
-  border: 0;
-  background: var(--ink);
-  color: var(--paper);
-  font: 700 15px "Barlow Condensed", sans-serif;
-  letter-spacing: 2px;
+  min-width: 260px;
+  height: 54px;
+  border: 2px solid #4b2d1c;
+  outline: 1px solid #b08e50;
+  outline-offset: -6px;
+  background:
+    linear-gradient(135deg, transparent 12px, rgba(255,255,255,.06) 12px),
+    #743429;
+  color: #f1dfad;
+  font: 700 14px "Cinzel", serif;
+  letter-spacing: 1.5px;
   cursor: pointer;
+  box-shadow: 0 5px 0 #402219;
   transition: transform .15s, background .15s;
 }
-button span { display: inline-block; margin-left: 18px; color: var(--acid); font-size: 20px; }
-button:hover { transform: translateY(-3px); background: var(--red); }
+button span { display: inline-block; margin-left: 16px; color: #d7bb75; }
+button:hover { transform: translateY(-3px); background: #8e2119; }
+button:active { transform: translateY(2px); box-shadow: 0 2px 0 #402219; }
 
 .final-stats {
   display: flex;
   justify-content: center;
   gap: 38px;
   margin: 28px 0 22px;
-  font: 600 9px "DM Mono", monospace;
+  font: 700 8px "Cinzel", serif;
   letter-spacing: 1px;
-  color: #77776d;
+  color: #705438;
 }
 .final-stats span { display: flex; flex-direction: column; }
-.final-stats strong { margin-top: 5px; color: var(--ink); font-size: 14px; }
+.final-stats strong { margin-top: 5px; color: var(--ink); font-size: 13px; }
 
 .controls {
   position: absolute;
   z-index: 6;
   left: 50%;
-  bottom: 18px;
+  bottom: 32px;
   transform: translateX(-50%);
   display: flex;
-  gap: 22px;
-  color: rgba(237,234,223,.8);
-  font: 600 8px "DM Mono", monospace;
+  gap: 18px;
+  color: #e8d69c;
+  text-shadow: 0 1px 2px #26130e;
+  font: 700 8px "Cinzel", serif;
   letter-spacing: 1px;
   pointer-events: none;
 }
 .controls span { display: flex; align-items: center; gap: 5px; }
 kbd {
-  min-width: 20px;
-  height: 20px;
+  min-width: 21px;
+  height: 21px;
   display: inline-grid;
   place-items: center;
-  border: 1px solid rgba(237,234,223,.65);
-  border-radius: 2px;
-  font: 600 8px "DM Mono", monospace;
+  border: 1px solid #d2b66f;
+  background: rgba(62,39,25,.82);
+  font: 700 7px "Cinzel", serif;
 }
 
+[hidden] { display: none !important; }
+
 @media (max-width: 760px) {
-  .hud { top: 16px; left: 16px; right: 16px; }
+  .game-shell { border-width: 7px; outline-offset: -12px; }
+  .hud { top: 24px; left: 24px; right: 24px; }
   .brand { display: none; }
   .hud-left { gap: 0; }
   .speed-box { min-width: 105px; }
-  .speed-box span { font-size: 44px; }
-  .gear-box strong { font-size: 44px; }
-  .tachometer { width: 200px; height: 200px; left: -25px; bottom: -20px; transform: scale(.72); transform-origin: bottom left; }
-  .nitro-bar { width: 130px; right: 16px; bottom: 18px; }
+  .speed-box span { font-size: 42px; }
+  .gear-box strong { font-size: 42px; }
+  .tachometer { width: 200px; height: 200px; left: -25px; bottom: -5px; transform: scale(.72); transform-origin: bottom left; }
+  .nitro-bar { width: 130px; right: 24px; bottom: 28px; }
   .controls { display: none; }
-  .start-panel { padding: 30px 20px; }
+  .start-panel, .game-over { width: calc(100vw - 48px); padding: 34px 20px 30px; }
+  .start-panel h1 { font-size: 58px; }
+  button { min-width: 220px; }
 }
