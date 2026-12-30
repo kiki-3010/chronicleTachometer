@@ -7,6 +7,7 @@ const ui = {
   speed: document.getElementById("speed"),
   gear: document.getElementById("gear"),
   rpm: document.getElementById("rpm"),
+  shaftStatus: document.getElementById("shaftStatus"),
   timer: document.getElementById("timer"),
   lap: document.getElementById("lapLabel"),
   nitro: document.getElementById("nitroFill"),
@@ -31,6 +32,9 @@ let roadsideTimer = 0;
 let shake = 0;
 let flash = 0;
 let roadPulse = 0;
+let shaftRpm = 1200;
+let flywheelAngle = 0;
+let currentGear = 1;
 
 const keys = new Set();
 const mouse = {
@@ -84,6 +88,9 @@ function resetGame() {
   distance = 0;
   topSpeed = 0;
   nitro = 100;
+  shaftRpm = 1200;
+  flywheelAngle = 0;
+  currentGear = 1;
   spawnTimer = 0.8;
   roadsideTimer = 0;
   shake = 0;
@@ -139,6 +146,11 @@ function update(dt) {
   }
 
   elapsed += dt;
+  currentGear = getCurrentGear(car.speed);
+  const targetShaftRpm = calculateShaftRpm(car.speed, currentGear);
+  const rpmResponse = targetShaftRpm > shaftRpm ? 5.8 : 7.5;
+  shaftRpm += (targetShaftRpm - shaftRpm) * Math.min(1, rpmResponse * dt);
+  flywheelAngle += (shaftRpm / 60) * Math.PI * 2 * dt;
   const accelerating = keys.has("ArrowUp") || keys.has("KeyW") || mouse.buttons.has("left");
   const braking = keys.has("ArrowDown") || keys.has("KeyS") || mouse.buttons.has("right");
   const nitroActive = (keys.has("ShiftLeft") || keys.has("ShiftRight") || mouse.buttons.has("middle")) && nitro > 2 && accelerating;
@@ -540,7 +552,7 @@ function drawTachometer() {
   tach.stroke();
   tach.save();
   tach.translate(68, 210);
-  tach.rotate(roadPulse);
+  tach.rotate(flywheelAngle);
   for (let i = 0; i < 6; i++) {
     tach.rotate(Math.PI / 3);
     tach.fillStyle = "#c3a866";
@@ -549,7 +561,7 @@ function drawTachometer() {
   tach.restore();
   tach.save();
   tach.translate(212, 210);
-  tach.rotate(-roadPulse);
+  tach.rotate(-flywheelAngle);
   for (let i = 0; i < 6; i++) {
     tach.rotate(Math.PI / 3);
     tach.fillStyle = "#c3a866";
@@ -563,7 +575,7 @@ function drawTachometer() {
   tach.arc(cx, cy, 112, 2.42, 7.05);
   tach.stroke();
 
-  const rpm = Math.min(1, car.speed / 220);
+  const rpm = Math.min(1, shaftRpm / 8000);
   const start = 2.42;
   const end = start + rpm * 4.63;
 
@@ -615,15 +627,10 @@ function drawTachometer() {
 function updateUI() {
   const kmh = Math.round(car.speed);
   ui.speed.textContent = String(kmh).padStart(3, "0");
-  ui.rpm.textContent = Math.round(rpmValue() * 100) / 100;
-
-  let gear = 1;
-  if (kmh > 42) gear = 2;
-  if (kmh > 78) gear = 3;
-  if (kmh > 118) gear = 4;
-  if (kmh > 158) gear = 5;
-  if (kmh > 198) gear = 6;
-  ui.gear.textContent = gear;
+  ui.rpm.textContent = (shaftRpm / 1000).toFixed(1);
+  ui.gear.textContent = currentGear;
+  ui.shaftStatus.textContent = shaftRpm >= 7000 ? "REDLINE" : shaftRpm >= 5000 ? "HIGH SHAFT" : shaftRpm >= 2000 ? "SHAFT DRIVEN" : "SHAFT IDLE";
+  ui.shaftStatus.className = shaftRpm >= 7000 ? "redline" : "";
   ui.nitro.style.width = nitro + "%";
 
   const minutes = Math.floor(elapsed / 60);
@@ -637,14 +644,26 @@ function updateUI() {
   drawTachometer();
 }
 
-function rpmValue() {
-  const gearSpeedRanges = [42, 78, 118, 158, 198, 260];
-  let gearIndex = 0;
-  while (gearIndex < gearSpeedRanges.length - 1 && car.speed > gearSpeedRanges[gearIndex]) gearIndex++;
-  const low = gearIndex === 0 ? 0 : gearSpeedRanges[gearIndex - 1];
-  const high = gearSpeedRanges[gearIndex];
-  const ratio = high === low ? 0 : (car.speed - low) / (high - low);
-  return 1.2 + ratio * 5.8;
+function getCurrentGear(speed) {
+  if (speed > 198) return 6;
+  if (speed > 158) return 5;
+  if (speed > 118) return 4;
+  if (speed > 78) return 3;
+  if (speed > 42) return 2;
+  return 1;
+}
+
+function calculateShaftRpm(speed, gear) {
+  if (speed < 1) return 1200;
+
+  const gearLimits = [0, 42, 78, 118, 158, 198, 260];
+  const gearRatios = [0, 3.9, 3.1, 2.45, 1.95, 1.55, 1.25];
+  const low = gearLimits[gear - 1];
+  const high = gearLimits[gear];
+  const progress = Math.max(0, Math.min(1, (speed - low) / (high - low)));
+  const wheelRpm = speed * 18;
+  const ratioRpm = wheelRpm * gearRatios[gear];
+  return Math.min(8000, Math.max(1200, ratioRpm + progress * 280));
 }
 
 function draw() {

@@ -171,6 +171,13 @@ html, body {
 }
 .rpm-readout strong { font: 500 20px "DM Mono", monospace; line-height: 1; }
 .rpm-readout span { margin-top: 5px; font: 600 7px "Cinzel", serif; letter-spacing: 1px; }
+.rpm-readout em {
+  margin-top: 7px;
+  color: #d7c58d;
+  font: normal 700 6px "Cinzel", serif;
+  letter-spacing: 1.2px;
+}
+.rpm-readout em.redline { color: #ef4a38; text-shadow: 0 0 8px rgba(239,74,56,.75); }
 
 .nitro-bar {
   position: absolute;
