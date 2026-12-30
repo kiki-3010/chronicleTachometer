@@ -40,6 +40,8 @@ let flywheelAngleB = 0;
 let flywheelRatioA = 1;
 let flywheelRatioB = 1;
 let flywheelsCoupled = true;
+const gearRingAngles = [0, 0, 0];
+const gearRingPositions = [0, 0, 0];
 
 const keys = new Set();
 const mouse = {
@@ -97,6 +99,8 @@ function resetGame() {
   flywheelAngle = 0;
   flywheelAngleA = 0;
   flywheelAngleB = 0;
+  gearRingPositions.fill(0);
+  gearRingAngles.fill(0);
   currentGear = 1;
   spawnTimer = 0.8;
   roadsideTimer = 0;
@@ -163,6 +167,12 @@ function update(dt) {
   flywheelAngleB += flywheelsCoupled
     ? shaftRotation * flywheelRatioB
     : shaftRotation * flywheelRatioB * 0.35;
+
+  const gearMeshCount = getGearMeshCount();
+  const transfer = gearMeshCount > 0 ? gearMeshCount / 2 : 0;
+  gearRingAngles[0] += shaftRotation * 0.72 * transfer;
+  gearRingAngles[1] -= shaftRotation * (0.72 * 1.25) * transfer;
+  gearRingAngles[2] += shaftRotation * (0.72 * 0.88) * transfer;
   const accelerating = keys.has("ArrowUp") || keys.has("KeyW") || mouse.buttons.has("left");
   const braking = keys.has("ArrowDown") || keys.has("KeyS") || mouse.buttons.has("right");
   const nitroActive = (keys.has("ShiftLeft") || keys.has("ShiftRight") || mouse.buttons.has("middle")) && nitro > 2 && accelerating;
@@ -654,6 +664,7 @@ function updateUI() {
     String(milliseconds).padStart(3, "0");
   ui.lap.textContent = "LEG " + String(Math.floor(elapsed / 45) + 1).padStart(2, "0");
   drawTachometer();
+  syncGearPuzzleUI();
 }
 
 function getCurrentGear(speed) {
@@ -676,6 +687,14 @@ function calculateShaftRpm(speed, gear) {
   const wheelRpm = speed * 18;
   const ratioRpm = wheelRpm * gearRatios[gear];
   return Math.min(8000, Math.max(1200, ratioRpm + progress * 280));
+}
+
+function getGearMeshCount() {
+  let meshCount = 0;
+  for (let i = 0; i < gearRingPositions.length - 1; i++) {
+    if (gearRingPositions[i] % 6 === gearRingPositions[i + 1] % 6) meshCount++;
+  }
+  return meshCount;
 }
 
 function draw() {
@@ -779,6 +798,41 @@ couplingButton.addEventListener("click", () => {
   couplingButton.textContent = flywheelsCoupled ? "DECOUPLE" : "COUPLE";
   couplingButton.setAttribute("aria-pressed", String(flywheelsCoupled));
   couplingStatus.textContent = flywheelsCoupled ? "LOCKED" : "FREE";
+});
+
+const gearRingButtons = [...document.querySelectorAll(".gear-ring")];
+const gearChainStatus = document.getElementById("gearChainStatus");
+
+function syncGearPuzzleUI() {
+  const meshCount = getGearMeshCount();
+  gearChainStatus.textContent = "MESH " + meshCount;
+
+  gearRingButtons.forEach((ring, index) => {
+    const position = gearRingPositions[index];
+    const continuousAngle = gearRingAngles[index] * 180 / Math.PI;
+    ring.style.transform = `rotate(${position * 60 + continuousAngle}deg)`;
+
+    const meshedLeft = index > 0 &&
+      gearRingPositions[index - 1] % 6 === gearRingPositions[index] % 6;
+    const meshedRight = index < gearRingPositions.length - 1 &&
+      gearRingPositions[index] % 6 === gearRingPositions[index + 1] % 6;
+    ring.classList.toggle("mesh-active", meshedLeft || meshedRight);
+  });
+}
+
+gearRingButtons.forEach((ring) => {
+  ring.addEventListener("click", () => {
+    const index = Number(ring.dataset.ring);
+    gearRingPositions[index] = (gearRingPositions[index] + 1) % 6;
+    gearRingAngles[index] += Math.PI / 3;
+    syncGearPuzzleUI();
+  });
+});
+
+document.getElementById("gearReset").addEventListener("click", () => {
+  gearRingPositions.fill(0);
+  gearRingAngles.fill(0);
+  syncGearPuzzleUI();
 });
 
 document.getElementById("startButton").addEventListener("click", resetGame);

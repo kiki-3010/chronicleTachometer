@@ -258,6 +258,100 @@ html, body {
 }
 .coupling-button:hover { transform: none; background: #743429; }
 
+.gear-panel {
+  position: absolute;
+  z-index: 6;
+  right: 48px;
+  bottom: 238px;
+  width: 190px;
+  padding: 9px 10px 8px;
+  border: 1px solid rgba(210,182,111,.72);
+  background: rgba(55,34,21,.82);
+  color: #f1dfad;
+  box-shadow: 0 5px 14px rgba(38,19,14,.25);
+}
+.gear-heading {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 9px;
+  font: 700 7px "Cinzel", serif;
+  letter-spacing: 1px;
+}
+.gear-heading strong { color: #d7bb75; }
+.gear-chain {
+  display: grid;
+  grid-template-columns: 38px 24px 38px 24px 38px;
+  justify-content: center;
+  align-items: center;
+}
+.gear-ring {
+  position: relative;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 2px solid #c3a866;
+  border-radius: 50%;
+  outline: 0;
+  background:
+    radial-gradient(circle, #4a4634 0 23%, transparent 24%),
+    repeating-conic-gradient(#7b5d35 0 12deg, #c3a866 12deg 18deg);
+  box-shadow: 0 0 0 2px #4c2017, inset 0 0 0 4px #4c2017;
+  color: #eadcaa;
+  transition: transform .22s ease, filter .15s ease;
+}
+.gear-ring i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #d7c58d;
+  border-radius: 50%;
+  background: #4c2017;
+}
+.gear-ring span {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  font: 700 6px "Cinzel", serif;
+}
+.gear-ring:hover { filter: brightness(1.18); background-color: #8e2119; }
+.gear-ring:active { transform: rotate(30deg) scale(.94); }
+.gear-ring.mesh-active { box-shadow: 0 0 8px rgba(215,187,117,.8), 0 0 0 2px #4c2017; }
+.gear-link {
+  position: relative;
+  height: 3px;
+  background: #c3a866;
+  box-shadow: 0 0 5px rgba(195,168,102,.45);
+}
+.gear-link::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid #d7c58d;
+  background: #4c2017;
+}
+.gear-reset {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  margin-top: 8px;
+  border: 1px solid #c09a45;
+  outline: 0;
+  background: #4c2017;
+  color: #d7c58d;
+  font: 700 7px "Cinzel", serif;
+  box-shadow: none;
+}
+.gear-reset:hover { transform: none; background: #743429; }
+
 .start-panel, .game-over {
   position: absolute;
   z-index: 10;
@@ -480,6 +574,7 @@ kbd {
   .tachometer { width: 200px; height: 200px; left: -25px; bottom: -5px; transform: scale(.72); transform-origin: bottom left; }
   .nitro-bar { width: 130px; right: 24px; bottom: 28px; }
   .flywheel-panel { display: none; }
+  .gear-panel { display: none; }
   .controls { display: none; }
   .folio { display: none; }
   .start-panel, .game-over {

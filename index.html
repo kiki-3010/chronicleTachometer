@@ -68,6 +68,21 @@
         <button id="couplingButton" class="coupling-button" type="button" aria-pressed="true">DECOUPLE</button>
       </section>
 
+      <section class="gear-panel" aria-label="Connected gear puzzle">
+        <div class="gear-heading">
+          <span>NEIGHBORING PUZZLE RINGS</span>
+          <strong id="gearChainStatus">MESH 0</strong>
+        </div>
+        <div class="gear-chain" role="group" aria-label="Three gear puzzle rings">
+          <button class="gear-ring" data-ring="0" type="button" aria-label="Rotate gear ring one"><i></i><span>I</span></button>
+          <b class="gear-link" aria-hidden="true"></b>
+          <button class="gear-ring" data-ring="1" type="button" aria-label="Rotate gear ring two"><i></i><span>II</span></button>
+          <b class="gear-link" aria-hidden="true"></b>
+          <button class="gear-ring" data-ring="2" type="button" aria-label="Rotate gear ring three"><i></i><span>III</span></button>
+        </div>
+        <button id="gearReset" class="gear-reset" type="button">RESET THE CHAIN</button>
+      </section>
+
       <div class="start-panel" id="startPanel">
         <p class="eyebrow">CHAPTER IX · THE NORTH ROAD</p>
         <div class="intro-heading">
