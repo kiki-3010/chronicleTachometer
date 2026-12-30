@@ -33,6 +33,11 @@ let flash = 0;
 let roadPulse = 0;
 
 const keys = new Set();
+const mouse = {
+  buttons: new Set(),
+  x: null,
+  active: false
+};
 const traffic = [];
 const roadside = [];
 
@@ -134,9 +139,9 @@ function update(dt) {
   }
 
   elapsed += dt;
-  const accelerating = keys.has("ArrowUp") || keys.has("KeyW");
-  const braking = keys.has("ArrowDown") || keys.has("KeyS");
-  const nitroActive = (keys.has("ShiftLeft") || keys.has("ShiftRight")) && nitro > 2 && accelerating;
+  const accelerating = keys.has("ArrowUp") || keys.has("KeyW") || mouse.buttons.has("left");
+  const braking = keys.has("ArrowDown") || keys.has("KeyS") || mouse.buttons.has("right");
+  const nitroActive = (keys.has("ShiftLeft") || keys.has("ShiftRight") || mouse.buttons.has("middle")) && nitro > 2 && accelerating;
 
   if (accelerating) car.speed += (nitroActive ? 48 : 34) * dt;
   else car.speed -= 16 * dt;
@@ -146,8 +151,12 @@ function update(dt) {
   if (nitroActive) nitro = Math.max(0, nitro - 24 * dt);
   else nitro = Math.min(100, nitro + 8 * dt);
 
-  const steer = (keys.has("ArrowLeft") || keys.has("KeyA") ? -1 : 0) +
-                (keys.has("ArrowRight") || keys.has("KeyD") ? 1 : 0);
+  let steer = (keys.has("ArrowLeft") || keys.has("KeyA") ? -1 : 0) +
+              (keys.has("ArrowRight") || keys.has("KeyD") ? 1 : 0);
+  if (mouse.active && mouse.x !== null) {
+    const pointerOffset = (mouse.x - car.x) / Math.max(180, width * 0.28);
+    if (Math.abs(pointerOffset) > 0.12) steer = Math.max(-1, Math.min(1, pointerOffset));
+  }
   car.steerVisual += (steer - car.steerVisual) * Math.min(1, dt * 9);
 
   const speedFactor = 0.35 + car.speed / 220;
@@ -562,6 +571,49 @@ window.addEventListener("keydown", (event) => {
   keys.add(event.code);
 });
 window.addEventListener("keyup", (event) => keys.delete(event.code));
+
+function pointerButtonName(button) {
+  return button === 0 ? "left" : button === 1 ? "middle" : "right";
+}
+
+canvas.addEventListener("pointermove", (event) => {
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = event.clientX - rect.left;
+  mouse.active = true;
+});
+
+canvas.addEventListener("pointerdown", (event) => {
+  event.preventDefault();
+  canvas.setPointerCapture?.(event.pointerId);
+  mouse.active = true;
+  mouse.buttons.add(pointerButtonName(event.button));
+  const rect = canvas.getBoundingClientRect();
+  mouse.x = event.clientX - rect.left;
+});
+
+canvas.addEventListener("pointerup", (event) => {
+  mouse.buttons.delete(pointerButtonName(event.button));
+  if (event.pointerType !== "mouse") mouse.active = false;
+});
+
+canvas.addEventListener("pointercancel", () => {
+  mouse.buttons.clear();
+  mouse.active = false;
+});
+
+canvas.addEventListener("pointerleave", (event) => {
+  if (event.pointerType === "mouse" && mouse.buttons.size === 0) {
+    mouse.active = false;
+  }
+});
+
+canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+window.addEventListener("blur", () => {
+  keys.clear();
+  mouse.buttons.clear();
+  mouse.active = false;
+});
 
 document.getElementById("startButton").addEventListener("click", resetGame);
 document.getElementById("restartButton").addEventListener("click", resetGame);

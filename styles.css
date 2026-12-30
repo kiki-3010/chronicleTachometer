@@ -377,6 +377,7 @@ button:active { transform: translateY(2px); box-shadow: 0 2px 0 #402219; }
   pointer-events: none;
 }
 .controls span { display: flex; align-items: center; gap: 5px; }
+.mouse-controls { padding-left: 14px; border-left: 1px solid rgba(210,182,111,.55); }
 kbd {
   min-width: 21px;
   height: 21px;
