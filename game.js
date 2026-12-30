@@ -126,7 +126,7 @@ function spawnRoadside() {
   roadside.push({
     side,
     y: height * 0.2,
-    type: Math.random() > 0.55 ? "post" : "tree",
+    type: Math.random() > 0.68 ? "flywheel" : (Math.random() > 0.55 ? "post" : "tree"),
     offset: 0
   });
 }
@@ -290,13 +290,89 @@ function drawRoad() {
   }
 }
 
+function drawFlywheel(x, y, radius, angle) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.fillStyle = "#7b5d35";
+  ctx.strokeStyle = "#c3a866";
+  ctx.lineWidth = Math.max(1, radius * 0.07);
+  ctx.beginPath();
+  ctx.arc(0, 0, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.42, 0, Math.PI * 2);
+  ctx.fillStyle = "#4a4634";
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#c3a866";
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    ctx.save();
+    ctx.rotate(a);
+    ctx.fillRect(-radius * 0.08, -radius * 0.92, radius * 0.16, radius * 0.42);
+    ctx.restore();
+  }
+  ctx.beginPath();
+  ctx.arc(0, 0, radius * 0.12, 0, Math.PI * 2);
+  ctx.fillStyle = "#d7c58d";
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawManuscriptFrame() {
+  ctx.save();
+  ctx.strokeStyle = "rgba(109,74,45,.72)";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(34, 34, width - 68, height - 68);
+  ctx.strokeStyle = "rgba(221,192,115,.58)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(42, 42, width - 84, height - 84);
+
+  const corners = [
+    [34, 34, 1, 1],
+    [width - 34, 34, -1, 1],
+    [34, height - 34, 1, -1],
+    [width - 34, height - 34, -1, -1]
+  ];
+  for (const [x, y, sx, sy] of corners) {
+    ctx.fillStyle = "#7d2e20";
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.bezierCurveTo(x + sx * 34, y, x + sx * 34, y + sy * 34, x, y + sy * 34);
+    ctx.bezierCurveTo(x + sx * 12, y + sy * 20, x + sx * 20, y + sy * 12, x, y);
+    ctx.fill();
+    ctx.fillStyle = "#d1b568";
+    ctx.beginPath();
+    ctx.arc(x + sx * 12, y + sy * 12, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.fillStyle = "rgba(76,32,23,.86)";
+  ctx.fillRect(width / 2 - 38, 24, 76, 20);
+  ctx.fillStyle = "#dcc887";
+  ctx.font = "700 8px Cinzel, serif";
+  ctx.textAlign = "center";
+  ctx.fillText("FOLIO IX", width / 2, 38);
+  ctx.restore();
+}
+
 function drawRoadside() {
   for (const item of roadside) {
     const t = (item.y - height * 0.22) / (height * 0.78);
     const scale = 0.15 + Math.max(0, t) * 1.15;
     const bounds = roadBoundsAt(item.y);
     const x = item.side > 0 ? bounds.right + 30 + t * 40 : bounds.left - 30 - t * 40;
-    if (item.type === "post") {
+    if (item.type === "flywheel") {
+      drawFlywheel(x, item.y - 30 * scale, 24 * scale, roadPulse + (item.side > 0 ? 0.6 : 0));
+      ctx.strokeStyle = "#5d4934";
+      ctx.lineWidth = 4 * scale;
+      ctx.beginPath();
+      ctx.moveTo(x, item.y - 7 * scale);
+      ctx.lineTo(x, item.y + 32 * scale);
+      ctx.stroke();
+    } else if (item.type === "post") {
       ctx.fillStyle = "#eee6d4";
       ctx.fillRect(x - 3 * scale, item.y - 22 * scale, 6 * scale, 30 * scale);
       ctx.fillStyle = "#df3328";
@@ -404,7 +480,10 @@ function drawPlayer() {
   ctx.fillRect(-27, 49, 15, 6);
   ctx.fillRect(12, 49, 15, 6);
 
-  if ((keys.has("ShiftLeft") || keys.has("ShiftRight")) && nitro > 2) {
+  const boosting = (keys.has("ShiftLeft") || keys.has("ShiftRight") || mouse.buttons.has("middle")) &&
+                   (keys.has("ArrowUp") || keys.has("KeyW") || mouse.buttons.has("left")) &&
+                   nitro > 2;
+  if (boosting) {
     ctx.fillStyle = "#dbe54c";
     ctx.beginPath();
     ctx.moveTo(-8, 55);
@@ -447,6 +526,36 @@ function drawTachometer() {
   tach.beginPath();
   tach.arc(cx, cy, 132, 0, Math.PI * 2);
   tach.fill();
+
+  tach.fillStyle = "rgba(109,74,45,.9)";
+  tach.strokeStyle = "#c3a866";
+  tach.lineWidth = 2;
+  tach.beginPath();
+  tach.arc(68, 210, 18, 0, Math.PI * 2);
+  tach.fill();
+  tach.stroke();
+  tach.beginPath();
+  tach.arc(212, 210, 18, 0, Math.PI * 2);
+  tach.fill();
+  tach.stroke();
+  tach.save();
+  tach.translate(68, 210);
+  tach.rotate(roadPulse);
+  for (let i = 0; i < 6; i++) {
+    tach.rotate(Math.PI / 3);
+    tach.fillStyle = "#c3a866";
+    tach.fillRect(-2, -25, 4, 10);
+  }
+  tach.restore();
+  tach.save();
+  tach.translate(212, 210);
+  tach.rotate(-roadPulse);
+  for (let i = 0; i < 6; i++) {
+    tach.rotate(Math.PI / 3);
+    tach.fillStyle = "#c3a866";
+    tach.fillRect(-2, -25, 4, 10);
+  }
+  tach.restore();
 
   tach.strokeStyle = "rgba(220,190,116,.55)";
   tach.lineWidth = 1;
@@ -549,6 +658,7 @@ function draw() {
   drawPlayer();
   drawSpeedLines();
   ctx.restore();
+  drawManuscriptFrame();
 
   if (flash > 0.02) {
     ctx.fillStyle = `rgba(241,58,45,${flash * 0.35})`;
