@@ -35,6 +35,11 @@ let roadPulse = 0;
 let shaftRpm = 1200;
 let flywheelAngle = 0;
 let currentGear = 1;
+let flywheelAngleA = 0;
+let flywheelAngleB = 0;
+let flywheelRatioA = 1;
+let flywheelRatioB = 1;
+let flywheelsCoupled = true;
 
 const keys = new Set();
 const mouse = {
@@ -90,6 +95,8 @@ function resetGame() {
   nitro = 100;
   shaftRpm = 1200;
   flywheelAngle = 0;
+  flywheelAngleA = 0;
+  flywheelAngleB = 0;
   currentGear = 1;
   spawnTimer = 0.8;
   roadsideTimer = 0;
@@ -150,7 +157,12 @@ function update(dt) {
   const targetShaftRpm = calculateShaftRpm(car.speed, currentGear);
   const rpmResponse = targetShaftRpm > shaftRpm ? 5.8 : 7.5;
   shaftRpm += (targetShaftRpm - shaftRpm) * Math.min(1, rpmResponse * dt);
-  flywheelAngle += (shaftRpm / 60) * Math.PI * 2 * dt;
+  const shaftRotation = (shaftRpm / 60) * Math.PI * 2 * dt;
+  flywheelAngle += shaftRotation;
+  flywheelAngleA += shaftRotation * flywheelRatioA;
+  flywheelAngleB += flywheelsCoupled
+    ? shaftRotation * flywheelRatioB
+    : shaftRotation * flywheelRatioB * 0.35;
   const accelerating = keys.has("ArrowUp") || keys.has("KeyW") || mouse.buttons.has("left");
   const braking = keys.has("ArrowDown") || keys.has("KeyS") || mouse.buttons.has("right");
   const nitroActive = (keys.has("ShiftLeft") || keys.has("ShiftRight") || mouse.buttons.has("middle")) && nitro > 2 && accelerating;
@@ -552,7 +564,7 @@ function drawTachometer() {
   tach.stroke();
   tach.save();
   tach.translate(68, 210);
-  tach.rotate(flywheelAngle);
+  tach.rotate(flywheelAngleA);
   for (let i = 0; i < 6; i++) {
     tach.rotate(Math.PI / 3);
     tach.fillStyle = "#c3a866";
@@ -561,7 +573,7 @@ function drawTachometer() {
   tach.restore();
   tach.save();
   tach.translate(212, 210);
-  tach.rotate(-flywheelAngle);
+  tach.rotate(flywheelsCoupled ? -flywheelAngleB : flywheelAngleB);
   for (let i = 0; i < 6; i++) {
     tach.rotate(Math.PI / 3);
     tach.fillStyle = "#c3a866";
@@ -742,6 +754,31 @@ window.addEventListener("blur", () => {
   keys.clear();
   mouse.buttons.clear();
   mouse.active = false;
+});
+
+const flywheelAInput = document.getElementById("flywheelA");
+const flywheelBInput = document.getElementById("flywheelB");
+const flywheelAValue = document.getElementById("flywheelAValue");
+const flywheelBValue = document.getElementById("flywheelBValue");
+const couplingButton = document.getElementById("couplingButton");
+const couplingStatus = document.getElementById("couplingStatus");
+
+function setFlywheelRatio(input, output, setter) {
+  input.addEventListener("input", () => {
+    const ratio = Number(input.value) / 100;
+    setter(ratio);
+    output.textContent = ratio.toFixed(2) + "×";
+  });
+}
+
+setFlywheelRatio(flywheelAInput, flywheelAValue, (ratio) => { flywheelRatioA = ratio; });
+setFlywheelRatio(flywheelBInput, flywheelBValue, (ratio) => { flywheelRatioB = ratio; });
+
+couplingButton.addEventListener("click", () => {
+  flywheelsCoupled = !flywheelsCoupled;
+  couplingButton.textContent = flywheelsCoupled ? "DECOUPLE" : "COUPLE";
+  couplingButton.setAttribute("aria-pressed", String(flywheelsCoupled));
+  couplingStatus.textContent = flywheelsCoupled ? "LOCKED" : "FREE";
 });
 
 document.getElementById("startButton").addEventListener("click", resetGame);

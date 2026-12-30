@@ -50,6 +50,24 @@
         <div class="nitro-track"><div id="nitroFill"></div></div>
       </div>
 
+      <section class="flywheel-panel" aria-label="Coupled flywheel controls">
+        <div class="flywheel-heading">
+          <span>FLYWHEEL COUPLING</span>
+          <strong id="couplingStatus">LOCKED</strong>
+        </div>
+        <label>
+          <span>A</span>
+          <input id="flywheelA" type="range" min="50" max="150" value="100" aria-label="Flywheel A speed" />
+          <output id="flywheelAValue">1.00×</output>
+        </label>
+        <label>
+          <span>B</span>
+          <input id="flywheelB" type="range" min="50" max="150" value="100" aria-label="Flywheel B speed" />
+          <output id="flywheelBValue">1.00×</output>
+        </label>
+        <button id="couplingButton" class="coupling-button" type="button" aria-pressed="true">DECOUPLE</button>
+      </section>
+
       <div class="start-panel" id="startPanel">
         <p class="eyebrow">CHAPTER IX · THE NORTH ROAD</p>
         <div class="intro-heading">
