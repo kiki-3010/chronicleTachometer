@@ -184,7 +184,7 @@ html, body {
   z-index: 10;
   left: 50%;
   top: 50%;
-  width: min(520px, calc(100vw - 80px));
+  width: min(760px, calc(100vw - 80px));
   transform: translate(-50%, -50%);
   padding: 44px 48px 40px;
   background:
@@ -226,11 +226,110 @@ html, body {
 }
 .game-over h2 { font-size: clamp(48px, 6.5vh, 82px); }
 .instructions {
-  margin: 24px 0 20px;
+  margin: 18px 0 0;
   font-size: 20px;
   font-style: italic;
   color: #5d4632;
 }
+ 
+.intro-heading {
+  margin-bottom: 22px;
+}
+.start-panel h1 {
+  font-size: clamp(52px, 7vh, 82px);
+}
+.briefing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 0 0 12px;
+  text-align: left;
+}
+.briefing-card {
+  position: relative;
+  min-height: 178px;
+  padding: 16px 18px 14px 46px;
+  border: 1px solid rgba(109,74,45,.55);
+  background: rgba(238,219,169,.36);
+  box-shadow: inset 0 0 18px rgba(109,74,45,.08);
+}
+.briefing-card h2 {
+  margin: 0 0 6px;
+  font: 700 15px "Cinzel", serif;
+  letter-spacing: 1px;
+  color: #4c2017;
+}
+.briefing-card p,
+.nitro-note p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.28;
+  color: #5d4632;
+}
+.card-number {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #8e2119;
+  border-radius: 50%;
+  color: #8e2119;
+  font: 700 10px "Cinzel", serif;
+}
+.mini-tach {
+  height: 38px;
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  margin-top: 9px;
+  color: #705438;
+  font: 700 8px "Cinzel", serif;
+}
+.mini-tach i {
+  width: 22%;
+  height: 6px;
+  margin-bottom: 2px;
+  border: 1px solid #705438;
+  background: linear-gradient(90deg, #6d793f 55%, #8e2119 55%);
+}
+.mini-tach b {
+  margin-left: auto;
+  font-size: 7px;
+  align-self: flex-end;
+  padding-bottom: 3px;
+}
+.objective-list {
+  display: grid;
+  gap: 4px;
+  margin-top: 9px;
+  font: 700 8px "Cinzel", serif;
+  letter-spacing: .4px;
+  color: #705438;
+}
+.objective-list b {
+  display: inline-block;
+  width: 24px;
+  color: #8e2119;
+}
+.nitro-note {
+  display: grid;
+  grid-template-columns: 145px 1fr;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 8px 12px;
+  border-top: 1px solid rgba(109,74,45,.55);
+  border-bottom: 1px solid rgba(109,74,45,.55);
+  text-align: left;
+}
+.nitro-note > span {
+  color: #705438;
+  font: 700 8px "Cinzel", serif;
+  letter-spacing: 1.2px;
+}
+.nitro-note p { font-size: 13px; }
 button {
   min-width: 260px;
   height: 54px;
@@ -301,7 +400,18 @@ kbd {
   .tachometer { width: 200px; height: 200px; left: -25px; bottom: -5px; transform: scale(.72); transform-origin: bottom left; }
   .nitro-bar { width: 130px; right: 24px; bottom: 28px; }
   .controls { display: none; }
-  .start-panel, .game-over { width: calc(100vw - 48px); padding: 34px 20px 30px; }
+  .start-panel, .game-over {
+    width: calc(100vw - 48px);
+    max-height: calc(100vh - 56px);
+    overflow-y: auto;
+    padding: 34px 20px 30px;
+  }
   .start-panel h1 { font-size: 58px; }
+  .intro-heading { margin-bottom: 14px; }
+  .instructions { font-size: 16px; }
+  .briefing-grid { grid-template-columns: 1fr; }
+  .briefing-card { min-height: 0; }
+  .mini-tach { display: none; }
+  .nitro-note { grid-template-columns: 1fr; gap: 4px; }
   button { min-width: 220px; }
 }
