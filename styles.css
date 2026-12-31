@@ -271,6 +271,19 @@ html, body {
   background: #b8a85d;
   transition: width .18s;
 }
+.level-button {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  margin-top: 8px;
+  border: 1px solid #c09a45;
+  outline: 0;
+  background: #4c2017;
+  color: #eadcaa;
+  font: 700 8px "Cinzel", serif;
+  box-shadow: none;
+}
+.level-button:hover { transform: none; background: #743429; }
 
 .flywheel-panel {
   position: absolute;

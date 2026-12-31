@@ -20,7 +20,8 @@ const ui = {
   tutorialStep: document.getElementById("tutorialStep"),
   tutorialTitle: document.getElementById("tutorialTitle"),
   tutorialText: document.getElementById("tutorialText"),
-  tutorialProgress: document.getElementById("tutorialProgress")
+  tutorialProgress: document.getElementById("tutorialProgress"),
+  level2Button: document.getElementById("level2Button")
 };
 
 let width = 0;
@@ -56,6 +57,8 @@ const gearRingPositions = [0, 0, 0];
 let tutorialStage = 0;
 let tutorialComplete = false;
 let tutorialHoldTime = 0;
+let currentLevel = 1;
+let level2Stage = 0;
 
 const keys = new Set();
 const mouse = {
@@ -120,6 +123,8 @@ function resetGame() {
   tutorialStage = 0;
   tutorialComplete = false;
   tutorialHoldTime = 0;
+  level2Stage = 0;
+  ui.level2Button.hidden = true;
   currentGear = 1;
   spawnTimer = 0.8;
   roadsideTimer = 0;
@@ -170,8 +175,69 @@ function spawnRoadside() {
   });
 }
 
+function updateLevel2(dt) {
+  const onLeftLane = car.x < width / 2;
+  const inPaceBand = car.speed >= 115 && car.speed <= 145;
+  const flywheelsSafe = flywheelRpmA < SHAFT_SAFE_RPM && flywheelRpmB < SHAFT_SAFE_RPM;
+
+  if (level2Stage === 0) {
+    ui.tutorialStep.textContent = "DUAL TARGET 1";
+    ui.tutorialTitle.textContent = "Hold the Left Split";
+    ui.tutorialText.textContent = "Steer left, hold pace 115–145, and keep both flywheels below 6.5.";
+    ui.tutorialProgress.style.width = (onLeftLane && inPaceBand && flywheelsSafe ? 100 : 25) + "%";
+    if (onLeftLane && inPaceBand && flywheelsSafe) {
+      tutorialHoldTime += dt;
+      if (tutorialHoldTime >= 2) {
+        level2Stage = 1;
+        tutorialHoldTime = 0;
+      }
+    } else {
+      tutorialHoldTime = 0;
+    }
+  } else if (level2Stage === 1) {
+    ui.tutorialStep.textContent = "DUAL TARGET 2";
+    ui.tutorialTitle.textContent = "Cross the Right Split";
+    ui.tutorialText.textContent = "Steer right, hold pace 115–145, and maintain shaft alignment.";
+    ui.tutorialProgress.style.width = (!onLeftLane && inPaceBand && flywheelsSafe ? 100 : 25) + "%";
+    if (!onLeftLane && inPaceBand && flywheelsSafe) {
+      tutorialHoldTime += dt;
+      if (tutorialHoldTime >= 2) {
+        level2Stage = 2;
+        tutorialHoldTime = 0;
+      }
+    } else {
+      tutorialHoldTime = 0;
+    }
+  } else {
+    ui.tutorialStep.textContent = "DUAL TARGET 3";
+    ui.tutorialTitle.textContent = "Balance the Rings";
+    ui.tutorialText.textContent = "Hold pace 130–140, align RPM 5.0–5.8, and stay on any split lane.";
+    const inRpmBand = shaftRpm >= 5000 && shaftRpm <= 5800;
+    const splitLane = Math.abs(car.x - width / 2) > width * 0.055;
+    const ready = car.speed >= 130 && car.speed <= 140 && inRpmBand && splitLane && flywheelsSafe;
+    ui.tutorialProgress.style.width = ready ? "100%" : "25%";
+    if (ready) {
+      tutorialHoldTime += dt;
+      if (tutorialHoldTime >= 3) {
+        tutorialComplete = true;
+        ui.tutorialStep.textContent = "LEVEL II COMPLETE";
+        ui.tutorialTitle.textContent = "Split Mastery";
+        ui.tutorialText.textContent = "Both lane targets and dual tachometer rings are aligned.";
+        ui.tutorialProgress.style.width = "100%";
+      }
+    } else {
+      tutorialHoldTime = 0;
+    }
+  }
+}
+
 function updateTutorial(dt) {
   if (!running || tutorialComplete) return;
+
+  if (currentLevel === 2) {
+    updateLevel2(dt);
+    return;
+  }
 
   if (tutorialStage === 0) {
     ui.tutorialStep.textContent = "1 / 3";
@@ -222,6 +288,7 @@ function updateTutorial(dt) {
         ui.tutorialTitle.textContent = "Lesson Complete";
         ui.tutorialText.textContent = "Tachometer aligned. All flywheels remained below redline.";
         ui.tutorialProgress.style.width = "100%";
+        ui.level2Button.hidden = false;
       }
     } else {
       tutorialHoldTime = 0;
@@ -306,7 +373,8 @@ function update(dt) {
   if (spawnTimer <= 0) {
     spawnTraffic();
     const difficulty = Math.max(0.48, 1.05 - elapsed * 0.012);
-    spawnTimer = (tutorialComplete ? difficulty : 2.2) + Math.random() * 0.55;
+    const levelDelay = currentLevel === 2 ? 0.75 : 2.2;
+    spawnTimer = (tutorialComplete || currentLevel === 2 ? difficulty : levelDelay) + Math.random() * 0.55;
   }
 
   roadsideTimer -= dt;
@@ -400,6 +468,18 @@ function drawRoad() {
   ctx.lineTo(bottomRight + 40, height);
   ctx.lineTo(bottomRight + 22, height);
   ctx.fill();
+
+  if (currentLevel === 2) {
+    ctx.save();
+    ctx.setLineDash([18, 14]);
+    ctx.strokeStyle = "rgba(215,187,117,.82)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(width / 2, horizon);
+    ctx.lineTo(width / 2, height);
+    ctx.stroke();
+    ctx.restore();
+  }
 
   const segmentHeight = 65;
   const scroll = (roadOffset * 0.7) % segmentHeight;
@@ -901,6 +981,14 @@ couplingButton.addEventListener("click", () => {
   couplingButton.textContent = flywheelsCoupled ? "DECOUPLE" : "COUPLE";
   couplingButton.setAttribute("aria-pressed", String(flywheelsCoupled));
   couplingStatus.textContent = flywheelsCoupled ? "LOCKED" : "FREE";
+});
+
+ui.level2Button.addEventListener("click", () => {
+  currentLevel = 2;
+  resetGame();
+  ui.tutorialStep.textContent = "DUAL TARGET 1";
+  ui.tutorialTitle.textContent = "Hold the Left Split";
+  ui.tutorialText.textContent = "Steer left, hold pace 115–145, and keep both flywheels below 6.5.";
 });
 
 const gearRingButtons = [...document.querySelectorAll(".gear-ring")];
