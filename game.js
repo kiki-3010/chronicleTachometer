@@ -115,7 +115,7 @@ function roadBoundsAt(y) {
   return { left: width / 2 - half, right: width / 2 + half, half };
 }
 
-function resetGame() {
+function resetGame(resetLevel = 1) {
   traffic.length = 0;
   roadside.length = 0;
   car.x = width / 2;
@@ -134,7 +134,7 @@ function resetGame() {
   gearRingAngles.fill(0);
   previousLane = "CENTER";
   laneMomentum = 0;
-  currentLevel = 1;
+  currentLevel = resetLevel;
   flywheelRatioA = 1;
   flywheelRatioB = 1;
   flywheelsCoupled = true;
@@ -192,6 +192,10 @@ function endGame(reason = "collision") {
     ui.outcomeEyebrow.textContent = "THE SANDS RUN OUT";
     ui.outcomeTitle.innerHTML = "TIME<br />EXPIRED";
     ui.outcomeMessage.textContent = "The Level II targets were not aligned before the bell.";
+  } else if (reason === "win") {
+    ui.outcomeEyebrow.textContent = "THE CHRONICLE IS SEALED";
+    ui.outcomeTitle.innerHTML = "LEVEL II<br />VICTORY";
+    ui.outcomeMessage.textContent = "Both lanes and both flywheels were mastered.";
   } else if (reason === "redline") {
     ui.outcomeEyebrow.textContent = "THE SHAFT OVERREACHED";
     ui.outcomeTitle.innerHTML = "REDLINE<br />BREACH";
@@ -292,9 +296,7 @@ function updateLevel2(dt) {
         ui.tutorialTitle.textContent = "Split Mastery";
         ui.tutorialText.textContent = "Both lane targets and dual tachometer rings are aligned.";
         ui.tutorialProgress.style.width = "100%";
-        ui.outcomeEyebrow.textContent = "THE CHRONICLE IS SEALED";
-        ui.outcomeTitle.innerHTML = "LEVEL II<br />VICTORY";
-        ui.outcomeMessage.textContent = "Both lanes and both flywheels were mastered.";
+        endGame("win");
       }
     } else {
       tutorialHoldTime = 0;
@@ -376,6 +378,7 @@ function update(dt) {
 
   elapsed += dt;
   updateTutorial(dt);
+  if (!running) return;
   currentGear = getCurrentGear(car.speed);
   const governorActive = car.speed >= VEHICLE_REDLINE_SPEED || shaftRpm >= SHAFT_REDLINE_RPM;
   const targetShaftRpm = Math.min(
@@ -1133,8 +1136,7 @@ couplingButton.addEventListener("click", () => {
 });
 
 ui.level2Button.addEventListener("click", () => {
-  currentLevel = 2;
-  resetGame();
+  resetGame(2);
   challengeRemaining = 45;
   ui.challengeTimer.hidden = false;
   ui.tutorialStep.textContent = "DUAL TARGET 1";
