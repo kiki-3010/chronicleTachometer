@@ -71,6 +71,7 @@ let tutorialHoldTime = 0;
 let currentLevel = 1;
 let level2Stage = 0;
 let challengeRemaining = 45;
+let prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const keys = new Set();
 const mouse = {
@@ -93,7 +94,7 @@ const car = {
 const colors = ["#e6e2d3", "#bb332c", "#2d4f63", "#d9b53f", "#343434"];
 
 function resize() {
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.25 : 1.75);
   width = window.innerWidth;
   height = window.innerHeight;
   canvas.width = Math.round(width * dpr);
@@ -1033,12 +1034,13 @@ function getGearMeshCount() {
 
 function draw() {
   ctx.save();
-  if (shake > 0.1) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+  if (!prefersReducedMotion && shake > 0.1) {
+    ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+  }
   drawSky();
   drawRoad();
   drawRoadside();
-  const sortedTraffic = [...traffic].sort((a, b) => a.y - b.y);
-  for (const v of sortedTraffic) drawTraffic(v);
+  for (const v of traffic) drawTraffic(v);
   drawPlayer();
   drawSpeedLines();
   ctx.restore();
@@ -1108,6 +1110,15 @@ window.addEventListener("blur", () => {
   keys.clear();
   mouse.buttons.clear();
   mouse.active = false;
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    keys.clear();
+    mouse.buttons.clear();
+    mouse.active = false;
+  }
+  lastTime = performance.now();
 });
 
 const flywheelAInput = document.getElementById("flywheelA");

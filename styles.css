@@ -718,6 +718,14 @@ kbd {
 
 [hidden] { display: none !important; }
 
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 @media (max-width: 760px) {
   .game-shell { border-width: 7px; outline-offset: -12px; }
   .hud { top: 24px; left: 24px; right: 24px; }
@@ -746,4 +754,12 @@ kbd {
   .mini-tach { display: none; }
   .nitro-note { grid-template-columns: 1fr; gap: 4px; }
   button { min-width: 220px; }
+}
+
+@media (max-height: 650px) {
+  .tachometer { transform: scale(.72); transform-origin: bottom left; bottom: 8px; left: 8px; }
+  .tutorial-card { bottom: 12px; }
+  .nitro-bar { bottom: 18px; }
+  .flywheel-panel { bottom: 66px; }
+  .gear-panel { bottom: 220px; }
 }
