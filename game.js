@@ -58,6 +58,8 @@ const SHAFT_SAFE_RPM = 6500;
 const VEHICLE_REDLINE_SPEED = 220;
 const gearRingAngles = [0, 0, 0];
 const gearRingPositions = [0, 0, 0];
+let previousLane = "CENTER";
+let laneMomentum = 0;
 let tutorialStage = 0;
 let tutorialComplete = false;
 let tutorialHoldTime = 0;
@@ -124,6 +126,8 @@ function resetGame() {
   flywheelRpmB = 1200;
   gearRingPositions.fill(0);
   gearRingAngles.fill(0);
+  previousLane = "CENTER";
+  laneMomentum = 0;
   tutorialStage = 0;
   tutorialComplete = false;
   tutorialHoldTime = 0;
@@ -368,6 +372,29 @@ function update(dt) {
   const playerBounds = roadBoundsAt(car.y);
   car.x = Math.max(playerBounds.left + car.width * 0.55, Math.min(playerBounds.right - car.width * 0.55, car.x));
 
+  if (currentLevel === 2) {
+    const laneThreshold = width * 0.055;
+    const laneOffset = car.x - width / 2;
+    const currentLane = laneOffset < -laneThreshold ? "LEFT" : laneOffset > laneThreshold ? "RIGHT" : "CENTER";
+    if (currentLane !== previousLane) {
+      laneMomentum = currentLane === "CENTER" ? 0 : (currentLane === "LEFT" ? -1 : 1);
+      gearRingPositions[0] = (gearRingPositions[0] + (laneMomentum < 0 ? 5 : 1)) % 6;
+      gearRingPositions[2] = (gearRingPositions[2] + (laneMomentum > 0 ? 5 : 1)) % 6;
+      gearRingAngles[0] += laneMomentum * Math.PI / 3;
+      gearRingAngles[1] -= laneMomentum * Math.PI / 2;
+      gearRingAngles[2] += laneMomentum * Math.PI / 3;
+      previousLane = currentLane;
+    }
+
+    laneMomentum *= 0.985;
+    gearRingAngles[0] += laneMomentum * shaftRotation * 0.45;
+    gearRingAngles[1] -= laneMomentum * shaftRotation * 0.28;
+    gearRingAngles[2] += laneMomentum * shaftRotation * 0.45;
+
+    const laneStatus = document.getElementById("splitLaneStatus");
+    if (laneStatus) laneStatus.textContent = currentLane;
+  }
+
   roadOffset += car.speed * dt * 0.75;
   distance += car.speed * dt * 0.27;
   topSpeed = Math.max(topSpeed, car.speed);
@@ -482,6 +509,27 @@ function drawRoad() {
     ctx.moveTo(width / 2, horizon);
     ctx.lineTo(width / 2, height);
     ctx.stroke();
+
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(215,187,117,.14)";
+    ctx.beginPath();
+    ctx.moveTo(topLeft, horizon);
+    ctx.lineTo(width / 2, horizon);
+    ctx.lineTo(width / 2, height);
+    ctx.lineTo(bottomLeft, height);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(width / 2, horizon);
+    ctx.lineTo(topRight, horizon);
+    ctx.lineTo(bottomRight, height);
+    ctx.lineTo(width / 2, height);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(238,218,170,.78)";
+    ctx.font = "700 12px Cinzel, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("LÆFT", width / 2 - Math.min(width * 0.15, 150), height * 0.58);
+    ctx.fillText("RIGHT", width / 2 + Math.min(width * 0.15, 150), height * 0.58);
     ctx.restore();
   }
 

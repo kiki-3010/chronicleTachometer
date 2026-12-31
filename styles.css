@@ -384,6 +384,15 @@ html, body {
   letter-spacing: 1px;
 }
 .gear-heading strong { color: #d7bb75; }
+.split-lane-status {
+  display: flex;
+  justify-content: space-between;
+  margin: -3px 0 7px;
+  color: #d7c58d;
+  font: 700 6px "Cinzel", serif;
+  letter-spacing: 1px;
+}
+.split-lane-status strong { color: #eadcaa; }
 .gear-chain {
   display: grid;
   grid-template-columns: 38px 24px 38px 24px 38px;
