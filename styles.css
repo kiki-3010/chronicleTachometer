@@ -132,6 +132,27 @@ html, body {
 }
 .race-clock span { font: 600 9px "Cinzel", serif; letter-spacing: 2px; }
 .race-clock strong { font: 500 18px "DM Mono", monospace; letter-spacing: -1px; }
+.challenge-timer {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-left: 16px;
+  padding-left: 16px;
+  border-left: 1px solid rgba(210,182,111,.65);
+  color: #f1dfad;
+  text-transform: uppercase;
+}
+.challenge-timer span { font: 600 8px "Cinzel", serif; letter-spacing: 2px; }
+.challenge-timer strong {
+  font: 500 18px "DM Mono", monospace;
+  color: #dfc77f;
+  letter-spacing: -1px;
+}
+.challenge-timer.danger strong {
+  color: #ef4a38;
+  text-shadow: 0 0 8px rgba(239,74,56,.7);
+  animation: redlinePulse .5s steps(2, end) infinite;
+}
 
 .hud-right { display: flex; align-items: flex-start; }
 .speed-box {

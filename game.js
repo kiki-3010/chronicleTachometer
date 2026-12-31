@@ -25,7 +25,9 @@ const ui = {
   targetAStatus: document.getElementById("targetAStatus"),
   targetBStatus: document.getElementById("targetBStatus"),
   targetAFill: document.getElementById("targetAFill"),
-  targetBFill: document.getElementById("targetBFill")
+  targetBFill: document.getElementById("targetBFill"),
+  challengeTimer: document.getElementById("challengeTimer"),
+  countdown: document.getElementById("countdown")
 };
 
 let width = 0;
@@ -65,6 +67,7 @@ let tutorialComplete = false;
 let tutorialHoldTime = 0;
 let currentLevel = 1;
 let level2Stage = 0;
+let challengeRemaining = 45;
 
 const keys = new Set();
 const mouse = {
@@ -132,6 +135,7 @@ function resetGame() {
   tutorialComplete = false;
   tutorialHoldTime = 0;
   level2Stage = 0;
+  challengeRemaining = 45;
   ui.level2Button.hidden = true;
   currentGear = 1;
   spawnTimer = 0.8;
@@ -184,6 +188,15 @@ function spawnRoadside() {
 }
 
 function updateLevel2(dt) {
+  if (!tutorialComplete) {
+    challengeRemaining = Math.max(0, challengeRemaining - dt);
+    if (challengeRemaining <= 0) {
+      endGame();
+      ui.tutorialCard.classList.remove("visible");
+      return;
+    }
+  }
+
   const onLeftLane = car.x < width / 2;
   const inPaceBand = car.speed >= 115 && car.speed <= 145;
   const flywheelsSafe = flywheelRpmA < SHAFT_SAFE_RPM && flywheelRpmB < SHAFT_SAFE_RPM;
@@ -907,6 +920,18 @@ function updateUI() {
   ui.redlineStatus.className = atRedline ? "redline-status active" : "redline-status";
   updateDualTargetDisplay();
   ui.nitro.style.width = nitro + "%";
+  if (currentLevel === 2) {
+    const tenths = Math.floor(challengeRemaining * 10);
+    const seconds = Math.floor(tenths / 10);
+    const decimal = tenths % 10;
+    ui.countdown.textContent =
+      String(Math.floor(seconds / 60)).padStart(2, "0") + ":" +
+      String(seconds % 60).padStart(2, "0") + "." +
+      decimal;
+    ui.challengeTimer.classList.toggle("danger", challengeRemaining <= 10);
+  } else {
+    ui.challengeTimer.hidden = true;
+  }
 
   const minutes = Math.floor(elapsed / 60);
   const seconds = Math.floor(elapsed % 60);
@@ -1056,6 +1081,8 @@ couplingButton.addEventListener("click", () => {
 ui.level2Button.addEventListener("click", () => {
   currentLevel = 2;
   resetGame();
+  challengeRemaining = 45;
+  ui.challengeTimer.hidden = false;
   ui.tutorialStep.textContent = "DUAL TARGET 1";
   ui.tutorialTitle.textContent = "Hold the Left Split";
   ui.tutorialText.textContent = "Steer left, hold pace 115–145, and keep both flywheels below 6.5.";
