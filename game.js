@@ -46,6 +46,8 @@ let flywheelAngleB = 0;
 let flywheelRatioA = 1;
 let flywheelRatioB = 1;
 let flywheelsCoupled = true;
+let flywheelRpmA = 1200;
+let flywheelRpmB = 1200;
 const SHAFT_REDLINE_RPM = 7000;
 const SHAFT_SAFE_RPM = 6500;
 const VEHICLE_REDLINE_SPEED = 220;
@@ -111,6 +113,8 @@ function resetGame() {
   flywheelAngle = 0;
   flywheelAngleA = 0;
   flywheelAngleB = 0;
+  flywheelRpmA = 1200;
+  flywheelRpmB = 1200;
   gearRingPositions.fill(0);
   gearRingAngles.fill(0);
   tutorialStage = 0;
@@ -200,17 +204,23 @@ function updateTutorial(dt) {
   } else {
     ui.tutorialStep.textContent = "3 / 3";
     ui.tutorialTitle.textContent = "Align the Tachometer";
-    ui.tutorialText.textContent = "Hold W to reach pace 70–90 while the dial stays between 3.5–4.5.";
+    ui.tutorialText.textContent = "Hold pace 70–90, align 3.5–4.5, and keep both flywheels below 6.5.";
     const inSpeedBand = car.speed >= 70 && car.speed <= 90;
     const inRpmBand = shaftRpm >= 3500 && shaftRpm <= 4500;
-    ui.tutorialProgress.style.width = (inSpeedBand && inRpmBand ? 100 : 35) + "%";
-    if (inSpeedBand && inRpmBand) {
+    const flywheelsSafe = flywheelRpmA < SHAFT_SAFE_RPM && flywheelRpmB < SHAFT_SAFE_RPM;
+    const readyToComplete = inSpeedBand && inRpmBand && flywheelsSafe;
+    ui.tutorialProgress.style.width = (readyToComplete ? 100 : (inSpeedBand && inRpmBand ? 65 : 35)) + "%";
+    if (!flywheelsSafe) {
+      ui.tutorialText.textContent =
+        `REDLINE! Flywheel A ${(flywheelRpmA / 1000).toFixed(1)} / B ${(flywheelRpmB / 1000).toFixed(1)}. Lower the ratios.`;
+    }
+    if (readyToComplete) {
       tutorialHoldTime += dt;
       if (tutorialHoldTime >= 2) {
         tutorialComplete = true;
         ui.tutorialStep.textContent = "COMPLETE";
         ui.tutorialTitle.textContent = "Lesson Complete";
-        ui.tutorialText.textContent = "Tachometer aligned. Speed control mastered.";
+        ui.tutorialText.textContent = "Tachometer aligned. All flywheels remained below redline.";
         ui.tutorialProgress.style.width = "100%";
       }
     } else {
@@ -245,6 +255,11 @@ function update(dt) {
   const flywheelBRotation = (
     Math.min(SHAFT_SAFE_RPM, governedShaftRpm * flywheelRatioB) / 60
   ) * Math.PI * 2 * dt;
+  flywheelRpmA = Math.min(SHAFT_REDLINE_RPM, governedShaftRpm * flywheelRatioA);
+  flywheelRpmB = Math.min(
+    SHAFT_REDLINE_RPM,
+    governedShaftRpm * flywheelRatioB * (flywheelsCoupled ? 1 : 0.35)
+  );
   flywheelAngle += shaftRotation;
   flywheelAngleA += flywheelARotation;
   flywheelAngleB += flywheelsCoupled
