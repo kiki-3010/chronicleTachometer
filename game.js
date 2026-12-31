@@ -16,6 +16,9 @@ const ui = {
   gameOver: document.getElementById("gameOver"),
   finalDistance: document.getElementById("finalDistance"),
   topSpeed: document.getElementById("topSpeed"),
+  outcomeEyebrow: document.getElementById("outcomeEyebrow"),
+  outcomeTitle: document.getElementById("outcomeTitle"),
+  outcomeMessage: document.getElementById("outcomeMessage"),
   tutorialCard: document.getElementById("tutorialCard"),
   tutorialStep: document.getElementById("tutorialStep"),
   tutorialTitle: document.getElementById("tutorialTitle"),
@@ -148,13 +151,28 @@ function resetGame() {
   lastTime = performance.now();
 }
 
-function endGame() {
+function endGame(reason = "collision") {
   running = false;
   shake = 12;
   flash = 1;
   ui.tutorialCard.classList.remove("visible");
   ui.finalDistance.textContent = (distance / 1000).toFixed(1) + " km";
   ui.topSpeed.textContent = Math.round(topSpeed) + " km/h";
+
+  if (reason === "timeout") {
+    ui.outcomeEyebrow.textContent = "THE SANDS RUN OUT";
+    ui.outcomeTitle.innerHTML = "TIME<br />EXPIRED";
+    ui.outcomeMessage.textContent = "The Level II targets were not aligned before the bell.";
+  } else if (reason === "redline") {
+    ui.outcomeEyebrow.textContent = "THE SHAFT OVERREACHED";
+    ui.outcomeTitle.innerHTML = "REDLINE<br />BREACH";
+    ui.outcomeMessage.textContent = "A flywheel crossed its safe mechanical limit.";
+  } else {
+    ui.outcomeEyebrow.textContent = "THE CHRONICLE CLOSES";
+    ui.outcomeTitle.innerHTML = "THE ROAD<br />CLAIMS THEE";
+    ui.outcomeMessage.textContent = "A carriage has ended the journey.";
+  }
+
   setTimeout(() => { ui.gameOver.hidden = false; }, 500);
 }
 
@@ -191,7 +209,7 @@ function updateLevel2(dt) {
   if (!tutorialComplete) {
     challengeRemaining = Math.max(0, challengeRemaining - dt);
     if (challengeRemaining <= 0) {
-      endGame();
+      endGame("timeout");
       ui.tutorialCard.classList.remove("visible");
       return;
     }
@@ -245,6 +263,9 @@ function updateLevel2(dt) {
         ui.tutorialTitle.textContent = "Split Mastery";
         ui.tutorialText.textContent = "Both lane targets and dual tachometer rings are aligned.";
         ui.tutorialProgress.style.width = "100%";
+        ui.outcomeEyebrow.textContent = "THE CHRONICLE IS SEALED";
+        ui.outcomeTitle.innerHTML = "LEVEL II<br />VICTORY";
+        ui.outcomeMessage.textContent = "Both lanes and both flywheels were mastered.";
       }
     } else {
       tutorialHoldTime = 0;
@@ -348,6 +369,9 @@ function update(dt) {
     SHAFT_REDLINE_RPM,
     governedShaftRpm * flywheelRatioB * (flywheelsCoupled ? 1 : 0.35)
   );
+  if (flywheelRpmA >= SHAFT_REDLINE_RPM || flywheelRpmB >= SHAFT_REDLINE_RPM) {
+    endGame("redline");
+  }
   flywheelAngle += shaftRotation;
   flywheelAngleA += flywheelARotation;
   flywheelAngleB += flywheelsCoupled
@@ -436,7 +460,7 @@ function update(dt) {
     const dx = v.x - car.x;
     const dy = v.y - car.y;
     if (Math.abs(dx) < 48 && Math.abs(dy) < 88) {
-      endGame();
+      endGame("collision");
     }
 
     if (v.y > height + 150) traffic.splice(i, 1);

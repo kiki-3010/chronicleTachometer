@@ -534,6 +534,12 @@ html, body {
   text-shadow: 1px 2px 0 #c2a66a;
 }
 .game-over h2 { font-size: clamp(48px, 6.5vh, 82px); }
+.outcome-message {
+  margin: 12px 0 0;
+  color: #705438;
+  font-size: 16px;
+  font-style: italic;
+}
 .instructions {
   margin: 18px 0 0;
   font-size: 20px;
