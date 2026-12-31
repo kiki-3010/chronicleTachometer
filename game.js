@@ -134,6 +134,14 @@ function resetGame() {
   gearRingAngles.fill(0);
   previousLane = "CENTER";
   laneMomentum = 0;
+  currentLevel = 1;
+  flywheelRatioA = 1;
+  flywheelRatioB = 1;
+  flywheelsCoupled = true;
+  keys.clear();
+  mouse.buttons.clear();
+  mouse.active = false;
+  mouse.x = null;
   tutorialStage = 0;
   tutorialComplete = false;
   tutorialHoldTime = 0;
@@ -148,6 +156,27 @@ function resetGame() {
   ui.gameOver.hidden = true;
   ui.startPanel.style.display = "none";
   ui.tutorialCard.classList.add("visible");
+  ui.challengeTimer.hidden = true;
+  ui.challengeTimer.classList.remove("danger");
+  ui.countdown.textContent = "00:45.0";
+  ui.outcomeEyebrow.textContent = "THE CHRONICLE CLOSES";
+  ui.outcomeTitle.innerHTML = "THE ROAD<br />CLAIMS THEE";
+  ui.outcomeMessage.textContent = "A carriage has ended the journey.";
+  const flywheelAInput = document.getElementById("flywheelA");
+  const flywheelBInput = document.getElementById("flywheelB");
+  const flywheelAValue = document.getElementById("flywheelAValue");
+  const flywheelBValue = document.getElementById("flywheelBValue");
+  const couplingButton = document.getElementById("couplingButton");
+  const couplingStatus = document.getElementById("couplingStatus");
+  if (flywheelAInput) flywheelAInput.value = "100";
+  if (flywheelBInput) flywheelBInput.value = "100";
+  if (flywheelAValue) flywheelAValue.textContent = "1.00×";
+  if (flywheelBValue) flywheelBValue.textContent = "1.00×";
+  if (couplingButton) {
+    couplingButton.textContent = "DECOUPLE";
+    couplingButton.setAttribute("aria-pressed", "true");
+  }
+  if (couplingStatus) couplingStatus.textContent = "LOCKED";
   lastTime = performance.now();
 }
 
@@ -1030,6 +1059,7 @@ function loop(now) {
 window.addEventListener("resize", resize);
 window.addEventListener("keydown", (event) => {
   if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ShiftLeft", "ShiftRight"].includes(event.code)) event.preventDefault();
+  if (event.code === "KeyR" && !event.repeat) resetGame();
   keys.add(event.code);
 });
 window.addEventListener("keyup", (event) => keys.delete(event.code));
@@ -1149,6 +1179,7 @@ document.getElementById("gearReset").addEventListener("click", () => {
 
 document.getElementById("startButton").addEventListener("click", resetGame);
 document.getElementById("restartButton").addEventListener("click", resetGame);
+document.getElementById("quickRestart").addEventListener("click", resetGame);
 
 resize();
 draw();

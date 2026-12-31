@@ -693,6 +693,19 @@ button:active { transform: translateY(2px); box-shadow: 0 2px 0 #402219; }
 }
 .controls span { display: flex; align-items: center; gap: 5px; }
 .mouse-controls { padding-left: 14px; border-left: 1px solid rgba(210,182,111,.55); }
+.quick-restart {
+  min-width: 82px;
+  height: 24px;
+  margin-left: 4px;
+  border: 1px solid #d2b66f;
+  outline: 0;
+  background: rgba(62,39,25,.88);
+  color: #eadcaa;
+  font: 700 7px "Cinzel", serif;
+  box-shadow: none;
+  pointer-events: auto;
+}
+.quick-restart:hover { transform: none; background: #743429; }
 kbd {
   min-width: 21px;
   height: 21px;
