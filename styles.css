@@ -178,6 +178,19 @@ html, body {
   letter-spacing: 1.2px;
 }
 .rpm-readout em.redline { color: #ef4a38; text-shadow: 0 0 8px rgba(239,74,56,.75); }
+.rpm-readout em.redline-status {
+  margin-top: 4px;
+  color: #bba968;
+  font-size: 5px;
+}
+.rpm-readout em.redline-status.active {
+  color: #ff5a45;
+  text-shadow: 0 0 8px rgba(255,90,69,.9);
+  animation: redlinePulse .5s steps(2, end) infinite;
+}
+@keyframes redlinePulse {
+  50% { opacity: .35; }
+}
 
 .nitro-bar {
   position: absolute;

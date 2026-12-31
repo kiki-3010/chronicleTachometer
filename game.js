@@ -8,6 +8,7 @@ const ui = {
   gear: document.getElementById("gear"),
   rpm: document.getElementById("rpm"),
   shaftStatus: document.getElementById("shaftStatus"),
+  redlineStatus: document.getElementById("redlineStatus"),
   timer: document.getElementById("timer"),
   lap: document.getElementById("lapLabel"),
   nitro: document.getElementById("nitroFill"),
@@ -40,6 +41,9 @@ let flywheelAngleB = 0;
 let flywheelRatioA = 1;
 let flywheelRatioB = 1;
 let flywheelsCoupled = true;
+const SHAFT_REDLINE_RPM = 7000;
+const SHAFT_SAFE_RPM = 6500;
+const VEHICLE_REDLINE_SPEED = 220;
 const gearRingAngles = [0, 0, 0];
 const gearRingPositions = [0, 0, 0];
 
@@ -158,15 +162,27 @@ function update(dt) {
 
   elapsed += dt;
   currentGear = getCurrentGear(car.speed);
-  const targetShaftRpm = calculateShaftRpm(car.speed, currentGear);
+  const governorActive = car.speed >= VEHICLE_REDLINE_SPEED || shaftRpm >= SHAFT_REDLINE_RPM;
+  const targetShaftRpm = Math.min(
+    SHAFT_REDLINE_RPM,
+    calculateShaftRpm(Math.min(car.speed, VEHICLE_REDLINE_SPEED), currentGear)
+  );
   const rpmResponse = targetShaftRpm > shaftRpm ? 5.8 : 7.5;
   shaftRpm += (targetShaftRpm - shaftRpm) * Math.min(1, rpmResponse * dt);
-  const shaftRotation = (shaftRpm / 60) * Math.PI * 2 * dt;
+  shaftRpm = Math.min(SHAFT_REDLINE_RPM, Math.max(1200, shaftRpm));
+  const governedShaftRpm = Math.min(SHAFT_SAFE_RPM, shaftRpm);
+  const shaftRotation = (governedShaftRpm / 60) * Math.PI * 2 * dt;
+  const flywheelARotation = (
+    Math.min(SHAFT_SAFE_RPM, governedShaftRpm * flywheelRatioA) / 60
+  ) * Math.PI * 2 * dt;
+  const flywheelBRotation = (
+    Math.min(SHAFT_SAFE_RPM, governedShaftRpm * flywheelRatioB) / 60
+  ) * Math.PI * 2 * dt;
   flywheelAngle += shaftRotation;
-  flywheelAngleA += shaftRotation * flywheelRatioA;
+  flywheelAngleA += flywheelARotation;
   flywheelAngleB += flywheelsCoupled
-    ? shaftRotation * flywheelRatioB
-    : shaftRotation * flywheelRatioB * 0.35;
+    ? flywheelBRotation
+    : flywheelBRotation * 0.35;
 
   const gearMeshCount = getGearMeshCount();
   const transfer = gearMeshCount > 0 ? gearMeshCount / 2 : 0;
@@ -175,9 +191,10 @@ function update(dt) {
   gearRingAngles[2] += shaftRotation * (0.72 * 0.88) * transfer;
   const accelerating = keys.has("ArrowUp") || keys.has("KeyW") || mouse.buttons.has("left");
   const braking = keys.has("ArrowDown") || keys.has("KeyS") || mouse.buttons.has("right");
-  const nitroActive = (keys.has("ShiftLeft") || keys.has("ShiftRight") || mouse.buttons.has("middle")) && nitro > 2 && accelerating;
+  const nitroActive = (keys.has("ShiftLeft") || keys.has("ShiftRight") || mouse.buttons.has("middle")) &&
+                      nitro > 2 && accelerating && !governorActive;
 
-  if (accelerating) car.speed += (nitroActive ? 48 : 34) * dt;
+  if (accelerating && !governorActive) car.speed += (nitroActive ? 48 : 34) * dt;
   else car.speed -= 16 * dt;
   if (braking) car.speed -= 46 * dt;
   car.speed = Math.max(0, Math.min(nitroActive ? 260 : 220, car.speed));
@@ -651,8 +668,12 @@ function updateUI() {
   ui.speed.textContent = String(kmh).padStart(3, "0");
   ui.rpm.textContent = (shaftRpm / 1000).toFixed(1);
   ui.gear.textContent = currentGear;
-  ui.shaftStatus.textContent = shaftRpm >= 7000 ? "REDLINE" : shaftRpm >= 5000 ? "HIGH SHAFT" : shaftRpm >= 2000 ? "SHAFT DRIVEN" : "SHAFT IDLE";
-  ui.shaftStatus.className = shaftRpm >= 7000 ? "redline" : "";
+  const atRedline = shaftRpm >= SHAFT_REDLINE_RPM;
+  const nearRedline = shaftRpm >= SHAFT_SAFE_RPM;
+  ui.shaftStatus.textContent = atRedline ? "GOVERNOR LIMIT" : nearRedline ? "HIGH SHAFT" : shaftRpm >= 2000 ? "SHAFT DRIVEN" : "SHAFT IDLE";
+  ui.shaftStatus.className = atRedline ? "redline" : "";
+  ui.redlineStatus.textContent = atRedline ? "GOVERNOR ACTIVE" : "LIMIT 7.0";
+  ui.redlineStatus.className = atRedline ? "redline-status active" : "redline-status";
   ui.nitro.style.width = nitro + "%";
 
   const minutes = Math.floor(elapsed / 60);
