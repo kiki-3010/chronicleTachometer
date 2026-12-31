@@ -77,6 +77,18 @@
           <input id="flywheelB" type="range" min="50" max="150" value="100" aria-label="Flywheel B speed" />
           <output id="flywheelBValue">1.00×</output>
         </label>
+        <div class="dual-targets" aria-label="Dual flywheel redline targets">
+          <div>
+            <span>A TARGET</span>
+            <strong id="targetAStatus">SAFE</strong>
+            <i><b id="targetAFill"></b></i>
+          </div>
+          <div>
+            <span>B TARGET</span>
+            <strong id="targetBStatus">SAFE</strong>
+            <i><b id="targetBFill"></b></i>
+          </div>
+        </div>
         <button id="couplingButton" class="coupling-button" type="button" aria-pressed="true">DECOUPLE</button>
       </section>
 

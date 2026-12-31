@@ -320,6 +320,36 @@ html, body {
   cursor: pointer;
 }
 .flywheel-panel output { font: 500 7px "DM Mono", monospace; text-align: right; }
+.dual-targets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-top: 6px;
+}
+.dual-targets div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 3px;
+  font: 700 6px "Cinzel", serif;
+  letter-spacing: .5px;
+}
+.dual-targets strong { color: #d7c58d; }
+.dual-targets strong.warning { color: #ef4a38; }
+.dual-targets i {
+  grid-column: 1 / -1;
+  height: 4px;
+  border: 1px solid #a98d55;
+  background: #302418;
+  overflow: hidden;
+}
+.dual-targets i b {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #b8a85d;
+}
+.dual-targets i b.warning { background: #ef4a38; }
 .coupling-button {
   width: 100%;
   min-width: 0;

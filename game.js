@@ -21,7 +21,11 @@ const ui = {
   tutorialTitle: document.getElementById("tutorialTitle"),
   tutorialText: document.getElementById("tutorialText"),
   tutorialProgress: document.getElementById("tutorialProgress"),
-  level2Button: document.getElementById("level2Button")
+  level2Button: document.getElementById("level2Button"),
+  targetAStatus: document.getElementById("targetAStatus"),
+  targetBStatus: document.getElementById("targetBStatus"),
+  targetAFill: document.getElementById("targetAFill"),
+  targetBFill: document.getElementById("targetBFill")
 };
 
 let width = 0;
@@ -825,6 +829,23 @@ function drawTachometer() {
   tach.fill();
 }
 
+function updateDualTargetDisplay() {
+  const targets = [
+    [flywheelRpmA, ui.targetAStatus, ui.targetAFill],
+    [flywheelRpmB, ui.targetBStatus, ui.targetBFill]
+  ];
+
+  targets.forEach(([rpm, status, fill]) => {
+    const safe = rpm < SHAFT_SAFE_RPM;
+    const nearLimit = rpm >= SHAFT_SAFE_RPM && rpm < SHAFT_REDLINE_RPM;
+    const percent = Math.min(100, rpm / SHAFT_REDLINE_RPM * 100);
+    status.textContent = safe ? "SAFE" : nearLimit ? "HIGH" : "LIMIT";
+    status.className = safe ? "" : "warning";
+    fill.style.width = percent.toFixed(1) + "%";
+    fill.className = safe ? "" : "warning";
+  });
+}
+
 function updateUI() {
   const kmh = Math.round(car.speed);
   ui.speed.textContent = String(kmh).padStart(3, "0");
@@ -836,6 +857,7 @@ function updateUI() {
   ui.shaftStatus.className = atRedline ? "redline" : "";
   ui.redlineStatus.textContent = atRedline ? "GOVERNOR ACTIVE" : "LIMIT 7.0";
   ui.redlineStatus.className = atRedline ? "redline-status active" : "redline-status";
+  updateDualTargetDisplay();
   ui.nitro.style.width = nitro + "%";
 
   const minutes = Math.floor(elapsed / 60);
