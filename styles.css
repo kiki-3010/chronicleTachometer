@@ -222,6 +222,56 @@ html, body {
   transform-origin: left;
 }
 
+.tutorial-card {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: 32px;
+  width: min(360px, calc(100vw - 80px));
+  transform: translateX(-50%);
+  padding: 11px 14px 10px;
+  border: 1px solid rgba(210,182,111,.78);
+  background: rgba(55,34,21,.88);
+  color: #f1dfad;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(38,19,14,.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s;
+}
+.tutorial-card.visible { opacity: 1; }
+.tutorial-heading {
+  display: flex;
+  justify-content: space-between;
+  font: 700 7px "Cinzel", serif;
+  letter-spacing: 1px;
+  color: #d7bb75;
+}
+.tutorial-card h2 {
+  margin: 6px 0 3px;
+  font: 700 16px "Cinzel", serif;
+  color: #eadcaa;
+}
+.tutorial-card p {
+  margin: 0;
+  font-size: 13px;
+  color: #dfd2a7;
+}
+.tutorial-progress {
+  height: 4px;
+  margin-top: 8px;
+  border: 1px solid #c3a866;
+  background: #302418;
+  overflow: hidden;
+}
+.tutorial-progress i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #b8a85d;
+  transition: width .18s;
+}
+
 .flywheel-panel {
   position: absolute;
   z-index: 6;

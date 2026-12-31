@@ -15,7 +15,12 @@ const ui = {
   startPanel: document.getElementById("startPanel"),
   gameOver: document.getElementById("gameOver"),
   finalDistance: document.getElementById("finalDistance"),
-  topSpeed: document.getElementById("topSpeed")
+  topSpeed: document.getElementById("topSpeed"),
+  tutorialCard: document.getElementById("tutorialCard"),
+  tutorialStep: document.getElementById("tutorialStep"),
+  tutorialTitle: document.getElementById("tutorialTitle"),
+  tutorialText: document.getElementById("tutorialText"),
+  tutorialProgress: document.getElementById("tutorialProgress")
 };
 
 let width = 0;
@@ -46,6 +51,9 @@ const SHAFT_SAFE_RPM = 6500;
 const VEHICLE_REDLINE_SPEED = 220;
 const gearRingAngles = [0, 0, 0];
 const gearRingPositions = [0, 0, 0];
+let tutorialStage = 0;
+let tutorialComplete = false;
+let tutorialHoldTime = 0;
 
 const keys = new Set();
 const mouse = {
@@ -105,6 +113,9 @@ function resetGame() {
   flywheelAngleB = 0;
   gearRingPositions.fill(0);
   gearRingAngles.fill(0);
+  tutorialStage = 0;
+  tutorialComplete = false;
+  tutorialHoldTime = 0;
   currentGear = 1;
   spawnTimer = 0.8;
   roadsideTimer = 0;
@@ -112,6 +123,7 @@ function resetGame() {
   running = true;
   ui.gameOver.hidden = true;
   ui.startPanel.style.display = "none";
+  ui.tutorialCard.classList.add("visible");
   lastTime = performance.now();
 }
 
@@ -119,6 +131,7 @@ function endGame() {
   running = false;
   shake = 12;
   flash = 1;
+  ui.tutorialCard.classList.remove("visible");
   ui.finalDistance.textContent = (distance / 1000).toFixed(1) + " km";
   ui.topSpeed.textContent = Math.round(topSpeed) + " km/h";
   setTimeout(() => { ui.gameOver.hidden = false; }, 500);
@@ -153,6 +166,59 @@ function spawnRoadside() {
   });
 }
 
+function updateTutorial(dt) {
+  if (!running || tutorialComplete) return;
+
+  if (tutorialStage === 0) {
+    ui.tutorialStep.textContent = "1 / 3";
+    ui.tutorialTitle.textContent = "Raise the Pace";
+    ui.tutorialText.textContent = "Hold W or left mouse until the pace reaches 40.";
+    ui.tutorialProgress.style.width = Math.min(100, car.speed / 40 * 100) + "%";
+    if (car.speed >= 40) {
+      tutorialHoldTime += dt;
+      if (tutorialHoldTime >= 1) {
+        tutorialStage = 1;
+        tutorialHoldTime = 0;
+      }
+    } else {
+      tutorialHoldTime = 0;
+    }
+  } else if (tutorialStage === 1) {
+    ui.tutorialStep.textContent = "2 / 3";
+    ui.tutorialTitle.textContent = "Ease the Bridle";
+    ui.tutorialText.textContent = "Hold S or right mouse and reduce the pace below 25.";
+    ui.tutorialProgress.style.width = Math.max(0, 100 - car.speed / 25 * 100) + "%";
+    if (car.speed <= 25) {
+      tutorialHoldTime += dt;
+      if (tutorialHoldTime >= 1) {
+        tutorialStage = 2;
+        tutorialHoldTime = 0;
+      }
+    } else {
+      tutorialHoldTime = 0;
+    }
+  } else {
+    ui.tutorialStep.textContent = "3 / 3";
+    ui.tutorialTitle.textContent = "Align the Tachometer";
+    ui.tutorialText.textContent = "Hold W to reach pace 70–90 while the dial stays between 3.5–4.5.";
+    const inSpeedBand = car.speed >= 70 && car.speed <= 90;
+    const inRpmBand = shaftRpm >= 3500 && shaftRpm <= 4500;
+    ui.tutorialProgress.style.width = (inSpeedBand && inRpmBand ? 100 : 35) + "%";
+    if (inSpeedBand && inRpmBand) {
+      tutorialHoldTime += dt;
+      if (tutorialHoldTime >= 2) {
+        tutorialComplete = true;
+        ui.tutorialStep.textContent = "COMPLETE";
+        ui.tutorialTitle.textContent = "Lesson Complete";
+        ui.tutorialText.textContent = "Tachometer aligned. Speed control mastered.";
+        ui.tutorialProgress.style.width = "100%";
+      }
+    } else {
+      tutorialHoldTime = 0;
+    }
+  }
+}
+
 function update(dt) {
   if (!running) {
     shake *= 0.88;
@@ -161,6 +227,7 @@ function update(dt) {
   }
 
   elapsed += dt;
+  updateTutorial(dt);
   currentGear = getCurrentGear(car.speed);
   const governorActive = car.speed >= VEHICLE_REDLINE_SPEED || shaftRpm >= SHAFT_REDLINE_RPM;
   const targetShaftRpm = Math.min(
@@ -197,7 +264,7 @@ function update(dt) {
   if (accelerating && !governorActive) car.speed += (nitroActive ? 48 : 34) * dt;
   else car.speed -= 16 * dt;
   if (braking) car.speed -= 46 * dt;
-  car.speed = Math.max(0, Math.min(nitroActive ? 260 : 220, car.speed));
+  car.speed = Math.max(0, Math.min(nitroActive ? 260 : (tutorialComplete ? 220 : 100), car.speed));
 
   if (nitroActive) nitro = Math.max(0, nitro - 24 * dt);
   else nitro = Math.min(100, nitro + 8 * dt);
@@ -224,7 +291,7 @@ function update(dt) {
   if (spawnTimer <= 0) {
     spawnTraffic();
     const difficulty = Math.max(0.48, 1.05 - elapsed * 0.012);
-    spawnTimer = difficulty + Math.random() * 0.55;
+    spawnTimer = (tutorialComplete ? difficulty : 2.2) + Math.random() * 0.55;
   }
 
   roadsideTimer -= dt;
